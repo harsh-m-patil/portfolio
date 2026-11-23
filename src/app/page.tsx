@@ -39,7 +39,7 @@ export default function Home() {
   };
 
   return (
-    <main className="mx-auto max-w-3xl px-5 pb-8 font-sans sm:px-8">
+    <main className="frame pb-10">
       <Script id="person-json-ld" type="application/ld+json">
         {toJsonLd(personJsonLd)}
       </Script>

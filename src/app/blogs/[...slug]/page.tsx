@@ -6,6 +6,7 @@ import {
   DocsTitle,
 } from "fumadocs-ui/page";
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import Script from "next/script";
 import { GiscusComments } from "@/components/custom/giscus-comments";
@@ -58,7 +59,15 @@ export default async function Page(props: PageProps<"/blogs/[...slug]">) {
       <Script id="blog-post-json-ld" type="application/ld+json">
         {toJsonLd(articleJsonLd)}
       </Script>
-      <DocsTitle>{page.data.title}</DocsTitle>
+      <Link
+        href="/blogs"
+        className="mb-5 w-fit font-mono text-sm text-muted-foreground hover:underline"
+      >
+        ← All writing
+      </Link>
+      <DocsTitle className="text-balance text-4xl leading-tight tracking-tighter sm:text-5xl">
+        {page.data.title}
+      </DocsTitle>
       <DocsDescription>{page.data.description}</DocsDescription>
       <DocsBody>
         <MDX
@@ -68,7 +77,7 @@ export default async function Page(props: PageProps<"/blogs/[...slug]">) {
           })}
         />
       </DocsBody>
-      <div className="mt-12 border-t border-gray-200 dark:border-gray-800 pt-8">
+      <div className="mt-12 border-t border-border pt-8">
         <GiscusComments />
       </div>
     </DocsPage>

@@ -10,24 +10,14 @@ import type { ReactNode } from "react";
 import { Claude } from "@/components/ui/svgs/claude";
 import { Cursor } from "@/components/ui/svgs/cursor";
 import { Docker } from "@/components/ui/svgs/docker";
-import { Git } from "@/components/ui/svgs/git";
-import { GitHubCopilot } from "@/components/ui/svgs/githubCopilot";
-import { GithubDark } from "@/components/ui/svgs/githubDark";
-import { Hono } from "@/components/ui/svgs/hono";
 import { Java } from "@/components/ui/svgs/java";
 import { Javascript } from "@/components/ui/svgs/javascript";
-import { MongodbIconDark } from "@/components/ui/svgs/mongodbIconDark";
 import { OpencodeIcon } from "@/components/ui/svgs/opencode";
 import { PiLogo } from "@/components/ui/svgs/piLogo";
 import { Postgresql } from "@/components/ui/svgs/postgresql";
-import { Postman } from "@/components/ui/svgs/postman";
 import { ReactDark } from "@/components/ui/svgs/reactDark";
-import { Reactquery } from "@/components/ui/svgs/reactquery";
 import { Redis } from "@/components/ui/svgs/redis";
-import { Tailwindcss } from "@/components/ui/svgs/tailwindcss";
-import { Trpc } from "@/components/ui/svgs/trpc";
 import { Typescript } from "@/components/ui/svgs/typescript";
-import { Vercel } from "@/components/ui/svgs/vercelDark";
 
 type Social = {
   name: string;
@@ -58,110 +48,39 @@ export const socials: Social[] = [
   },
 ];
 
-export const languages = [
+export const skillGroups = [
   {
-    name: "Java",
-    icon: <Java />,
+    label: "Languages",
+    skills: [
+      { name: "TypeScript", icon: <Typescript /> },
+      { name: "JavaScript", icon: <Javascript /> },
+      { name: "Java", icon: <Java /> },
+    ],
   },
   {
-    name: "JavaScript",
-    icon: <Javascript />,
+    label: "Application stack",
+    skills: [
+      { name: "React", icon: <ReactDark /> },
+      { name: "Next.js", icon: <IconBrandNextjs /> },
+      { name: "Node.js", icon: <IconBrandNodejs /> },
+    ],
   },
   {
-    name: "TypeScript",
-    icon: <Typescript />,
+    label: "Data stores",
+    skills: [
+      { name: "PostgreSQL", icon: <Postgresql /> },
+      { name: "Redis", icon: <Redis /> },
+    ],
   },
-];
-
-export const technologies = [
+  { label: "Developer tools", skills: [{ name: "Docker", icon: <Docker /> }] },
   {
-    name: "React",
-    icon: <ReactDark />,
-  },
-  {
-    name: "Next.js",
-    icon: <IconBrandNextjs />,
-  },
-  {
-    name: "Hono",
-    icon: <Hono />,
-  },
-  {
-    name: "TailwindCSS",
-    icon: <Tailwindcss />,
-  },
-  {
-    name: "tRPC",
-    icon: <Trpc />,
-  },
-  {
-    name: "Tanstack Query",
-    icon: <Reactquery />,
-  },
-  {
-    name: "Node.js",
-    icon: <IconBrandNodejs />,
-  },
-];
-
-export const databases = [
-  {
-    name: "MongoDB",
-    icon: <MongodbIconDark />,
-  },
-  {
-    name: "PostgreSQL",
-    icon: <Postgresql />,
-  },
-  {
-    name: "Redis",
-    icon: <Redis />,
-  },
-];
-
-export const tools = [
-  {
-    name: "Git",
-    icon: <Git />,
-  },
-  {
-    name: "GitHub",
-    icon: <GithubDark />,
-  },
-  {
-    name: "Docker",
-    icon: <Docker />,
-  },
-  {
-    name: "Vercel",
-    icon: <Vercel />,
-  },
-  {
-    name: "Postman",
-    icon: <Postman />,
-  },
-];
-
-export const aiTools = [
-  {
-    name: "Pi",
-    icon: <PiLogo />,
-  },
-  {
-    name: "Opencode",
-    icon: <OpencodeIcon />,
-  },
-  {
-    name: "Claude Code",
-    icon: <Claude />,
-  },
-  {
-    name: "Cursor",
-    icon: <Cursor />,
-  },
-  {
-    name: "GitHub Copilot",
-    icon: <GitHubCopilot />,
+    label: "Coding agents",
+    skills: [
+      { name: "Claude Code", icon: <Claude /> },
+      { name: "Cursor", icon: <Cursor /> },
+      { name: "OpenCode", icon: <OpencodeIcon /> },
+      { name: "Pi", icon: <PiLogo /> },
+    ],
   },
 ];
 
@@ -218,33 +137,32 @@ export const workExperience = [
 
 export const projects = [
   {
-    name: "Interview Archive",
-    imageUrl: "/projects/interview.png",
-    description: "Discover & Share Interview Questions",
-    href: "https://interview-archive.vercel.app/",
-    github: "https://github.com/harsh-m-patil/interview-archive",
-  },
-  {
     name: "Resume LSP",
     imageUrl: "/projects/resume-lsp.png",
     description:
-      "A minimal LSP implementation in Go tailored for resume text analysis.",
+      "A language server written in Go that analyzes résumé text inside a code editor.",
     href: "https://github.com/harsh-m-patil/lsp-for-resumes/tree/resume-optimus",
     github:
       "https://github.com/harsh-m-patil/lsp-for-resumes/tree/resume-optimus",
   },
   {
+    name: "Interview Archive",
+    imageUrl: "/projects/interview.png",
+    description: "Find interview questions and share ones you’ve been asked.",
+    href: "https://interview-archive.vercel.app/",
+    github: "https://github.com/harsh-m-patil/interview-archive",
+  },
+  {
     name: "WorkSphere",
     imageUrl: "/projects/worksphere.png",
-    description:
-      "A Modern Job Board Platform Connecting Talent with Opportunity",
+    description: "A job board connecting candidates with hiring teams.",
     href: "https://worksphere35.vercel.app/",
     github: "https://github.com/harsh-m-patil/worksphere",
   },
   {
     name: "Betternews",
     imageUrl: "/projects/betternews.png",
-    description: "Full Stack Hackernews Clone",
+    description: "A full-stack take on Hacker News.",
     href: "https://betternews.onrender.com",
     github: "https://github.com/harsh-m-patil/betternews",
   },

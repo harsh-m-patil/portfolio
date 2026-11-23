@@ -1,109 +1,86 @@
+import { Mail, MapPin } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip";
+
+// Project a tilted torus into a character buffer, keeping the nearest surface.
+function renderTorus() {
+  const width = 80;
+  const height = 36;
+  const cells = Array<string>(width * height).fill(" ");
+  const depth = new Float64Array(cells.length).fill(-Infinity);
+  const ramp = ".:+*oO0#%@";
+  for (let u = 0; u < Math.PI * 2; u += 0.014) {
+    for (let v = 0; v < Math.PI * 2; v += 0.032) {
+      const radius = 1.42 + 0.66 * Math.cos(v);
+      const x = radius * Math.cos(u);
+      const y = radius * Math.sin(u);
+      const z = 0.66 * Math.sin(v);
+      const tilted = y * 0.55 - z * 0.835;
+      const distance = y * 0.835 + z * 0.55;
+      const col = Math.round(39.5 + (x * 0.85 - tilted * 0.527) * 18);
+      const row = Math.round(17.5 + (x * 0.527 + tilted * 0.85) * 9);
+      const index = row * width + col;
+      if (distance <= depth[index]) continue;
+      depth[index] = distance;
+      const light = 0.48 - 0.42 * Math.cos(u) * Math.cos(v) + 0.4 * Math.sin(v);
+      cells[index] =
+        ramp[Math.max(0, Math.min(ramp.length - 1, Math.round(light * 9)))];
+    }
+  }
+  return Array.from({ length: height }, (_, row) =>
+    cells.slice(row * width, (row + 1) * width).join(""),
+  ).join("\n");
+}
+const torus = renderTorus();
 
 export function HeroSection() {
   return (
-    <header className="pt-9 pb-8 sm:pt-14 sm:pb-11">
-      <h1 className="text-balance text-[clamp(2.25rem,6vw,4.25rem)] leading-[1.05] font-semibold tracking-[-0.065em]">
-        Harshwardhan Patil
-      </h1>
-
-      <div className="mt-6 grid gap-3 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6">
-        <p className="pt-1 font-mono text-xs text-muted-foreground">
+    <header className="intro">
+      <div>
+        <p className="eyebrow flex items-center gap-3">
+          <span className="h-px w-7 bg-current" />
           Software engineer
         </p>
-        <div>
-          <p className="max-w-prose text-base leading-relaxed text-muted-foreground">
-            I’m a developer from Kolhapur, working on model deployment and
-            inference at{" "}
-            <Tooltip delayDuration={220}>
-              <TooltipTrigger asChild>
-                <a
-                  href="https://www.swiggy.com/"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-muted py-0.5 pr-2 pl-1 leading-5 text-foreground hover:bg-accent focus-visible:outline-2 focus-visible:outline-offset-2"
-                >
-                  <Image
-                    src="/swiggy.jpeg"
-                    alt=""
-                    width={16}
-                    height={16}
-                    className="size-4 rounded-sm object-cover"
-                  />
-                  Swiggy
-                </a>
-              </TooltipTrigger>
-              <TooltipContent
-                side="top"
-                sideOffset={10}
-                aria-label="Food and grocery delivery at swiggy.com"
-                className="w-64 max-w-[calc(100vw-2rem)] rounded-xl border border-border bg-popover p-0 text-left text-popover-foreground shadow-lg [&_svg]:bg-popover [&_svg]:fill-popover"
-              >
-                <span className="grid place-items-center rounded-t-xl bg-orange-600 px-4 py-5">
-                  <Image
-                    src="/swiggy.jpeg"
-                    alt=""
-                    width={48}
-                    height={48}
-                    className="size-12 rounded-lg object-cover"
-                  />
-                </span>
-                <span className="block space-y-1 px-3 py-3">
-                  <span className="block text-sm font-semibold">Swiggy</span>
-                  <span className="block text-muted-foreground">
-                    Order food from local restaurants and groceries through
-                    Instamart.
-                  </span>
-                  <span className="block pt-1 font-mono text-muted-foreground">
-                    swiggy.com
-                  </span>
-                </span>
-              </TooltipContent>
-            </Tooltip>{" "}
-            in Bengaluru. I also build full-stack apps and AI tools.
-          </p>
-
-          <nav
-            aria-label="On this page"
-            className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-sm font-medium"
+        <h1>
+          Harshwardhan
+          <br />
+          Patil<span className="text-muted-foreground">.</span>
+        </h1>
+        <p className="intro-meta">
+          <MapPin aria-hidden="true" size={17} /> Bengaluru, India
+        </p>
+        <p className="intro-copy">
+          I build model deployment and inference systems at{" "}
+          <a
+            className="company-pill"
+            href="https://www.swiggy.com/"
+            target="_blank"
+            rel="noopener noreferrer"
           >
-            <Link href="#work" className="underline-offset-4 hover:underline">
-              Work
-            </Link>
-            <Link
-              href="#projects"
-              className="underline-offset-4 hover:underline"
-            >
-              Projects
-            </Link>
-            <Link
-              href="#writing"
-              className="underline-offset-4 hover:underline"
-            >
-              Writing
-            </Link>
-            <Link
-              href="#contact"
-              className="underline-offset-4 hover:underline"
-            >
-              Contact
-            </Link>
-          </nav>
-
-          <p className="mt-5 flex items-center gap-2 text-sm text-muted-foreground">
-            <span
-              aria-hidden="true"
-              className="size-2 rounded-full bg-orange-500"
+            <Image
+              src="/swiggy-com-logo.svg"
+              width={18}
+              height={18}
+              alt=""
+              className="size-[1.1em]"
             />
-            Available for new opportunities
-          </p>
+            Swiggy
+          </a>
+          , and full-stack apps and AI tools on the side.
+        </p>
+        <div className="mt-6 flex flex-wrap gap-3 text-sm">
+          <Link className="action primary" href="#work">
+            View experience
+          </Link>
+          <Link className="action" href="#contact">
+            <Mail size={15} />
+            Get in touch
+          </Link>
         </div>
+      </div>
+      <div className="plot" aria-hidden="true">
+        <pre>{torus}</pre>
+        <span className="plot-label">torus.ascii</span>
       </div>
     </header>
   );

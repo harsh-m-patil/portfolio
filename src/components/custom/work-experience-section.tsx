@@ -44,23 +44,23 @@ export function WorkExperienceSection() {
                     <span
                       aria-hidden="true"
                       data-current={current || undefined}
-                      className="absolute top-1.5 left-0 size-2 -translate-x-1/2 rounded-full border border-muted-foreground bg-background ring-4 ring-background sm:top-2 data-current:border-orange-600 data-current:bg-orange-500"
+                      className="absolute top-1.5 left-0 size-2 -translate-x-1/2 rounded-full border border-muted-foreground bg-background ring-4 ring-background sm:top-2 data-current:border-foreground data-current:bg-foreground"
                     />
 
                     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
                       <h4 className="text-sm font-semibold tracking-tight sm:text-base">
                         {title}
                       </h4>
-                      <p className="font-mono text-xs text-muted-foreground">
+                      <p className="text-sm tabular-nums text-muted-foreground">
                         {period}
                       </p>
                     </div>
                     <p className="mt-1 text-xs text-muted-foreground">{type}</p>
 
-                    <p className="mt-3 text-sm leading-relaxed font-medium">
+                    <p className="mt-3 text-base leading-relaxed font-medium">
                       {highlight}
                     </p>
-                    <ul className="mt-1.5 list-disc space-y-1 pl-4 text-sm leading-relaxed text-muted-foreground marker:text-muted-foreground/60">
+                    <ul className="mt-2 max-w-prose list-disc space-y-1.5 pl-5 text-base leading-relaxed text-muted-foreground marker:text-muted-foreground/60">
                       {contributions.map((point) => (
                         <li key={point}>{point}</li>
                       ))}
