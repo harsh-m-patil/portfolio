@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Script from "next/script";
 import { BlogsSection } from "@/components/custom/blogs-section";
-import { ContactSection } from "@/components/custom/contact-section";
-import { Footer } from "@/components/custom/footer";
 import { GitHubContributionsSection } from "@/components/custom/github-contributions-section";
 import { HeroSection } from "@/components/custom/hero-section";
 import { ProjectsSection } from "@/components/custom/projects-section";
+import { Section } from "@/components/custom/section";
 import { SkillsSection } from "@/components/custom/skills-section";
 import { WorkExperienceSection } from "@/components/custom/work-experience-section";
-import { absoluteUrl, siteConfig, toJsonLd } from "@/lib/seo";
+import { siteConfig, toJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "Home",
@@ -26,7 +25,6 @@ export default function Home() {
     url: siteConfig.url,
     description: siteConfig.description,
     sameAs: siteConfig.sameAs,
-    image: absoluteUrl("/photo.jpg"),
     jobTitle: "Full Stack Developer and AI Engineer",
   };
 
@@ -39,7 +37,7 @@ export default function Home() {
   };
 
   return (
-    <main className="frame pb-10">
+    <main className="frame folio">
       <Script id="person-json-ld" type="application/ld+json">
         {toJsonLd(personJsonLd)}
       </Script>
@@ -47,13 +45,24 @@ export default function Home() {
         {toJsonLd(websiteJsonLd)}
       </Script>
       <HeroSection />
-      <WorkExperienceSection />
-      <ProjectsSection />
+      <GitHubContributionsSection />
+      <Section id="about" title="About">
+        <ul className="about-copy">
+          <li>
+            I build model deployment and inference systems on the ML Platform
+            team at Swiggy.
+          </li>
+          <li>
+            On the side, I build full-stack apps and AI tools, including{" "}
+            <a href="#projects">Resume LSP</a>, a language server for résumés
+            written in Go.
+          </li>
+        </ul>
+      </Section>
       <BlogsSection />
       <SkillsSection />
-      <GitHubContributionsSection />
-      <ContactSection />
-      <Footer />
+      <WorkExperienceSection />
+      <ProjectsSection />
     </main>
   );
 }

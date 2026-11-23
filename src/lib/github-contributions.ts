@@ -1,5 +1,7 @@
 import { unstable_cache } from "next/cache";
 
+import snapshot from "@/data/github-activity.json";
+
 export type GitHubContributionActivity = {
   date: string;
   count: number;
@@ -17,18 +19,20 @@ const GITHUB_CONTRIBUTIONS_URL = `https://github-contributions-api.jogruber.de/v
 export const getGitHubContributions = unstable_cache(
   async () => {
     try {
-      const res = await fetch(GITHUB_CONTRIBUTIONS_URL);
+      const res = await fetch(GITHUB_CONTRIBUTIONS_URL, {
+        signal: AbortSignal.timeout(4500),
+      });
 
       if (!res.ok) {
-        return [];
+        return snapshot;
       }
 
       const data = (await res.json()) as GitHubContributionsResponse;
-      return data.contributions;
+      return data.contributions?.length ? data.contributions : snapshot;
     } catch {
-      return [];
+      return snapshot;
     }
   },
-  ["github-contributions"],
+  ["github-contributions-with-snapshot"],
   { revalidate: 86400 },
 );

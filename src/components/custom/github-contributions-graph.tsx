@@ -27,7 +27,11 @@ export function GitHubContributionsGraph({
     return (
       <Section id="github" title="GitHub activity">
         <p className="text-sm text-muted-foreground">
-          Couldn&apos;t load contributions right now.
+          Contribution history is unavailable.{" "}
+          <a className="underline" href="https://github.com/harsh-m-patil">
+            View GitHub profile
+          </a>
+          .
         </p>
       </Section>
     );
@@ -37,14 +41,15 @@ export function GitHubContributionsGraph({
     <Section id="github" title="GitHub activity">
       <div className="min-w-0">
         <p className="mb-2 font-mono text-xs text-muted-foreground">
-          Last 12 months
+          {contributions[0].date} –{" "}
+          {contributions[contributions.length - 1].date}
         </p>
         <ContributionGraph
-          className="pt-1"
+          className="w-full"
           data={contributions}
-          blockSize={8}
-          blockMargin={1}
-          blockRadius={1}
+          blockSize={12}
+          blockMargin={2}
+          blockRadius={0}
         >
           <ContributionGraphCalendar
             className="px-1 text-[11px]"
@@ -71,9 +76,9 @@ export function GitHubContributionsGraph({
           </ContributionGraphCalendar>
           <ContributionGraphFooter className="px-1 pt-3 text-xs">
             <ContributionGraphTotalCount>
-              {({ totalCount, year }) => (
+              {({ totalCount }) => (
                 <div className="text-muted-foreground">
-                  {totalCount.toLocaleString("en")} contributions in {year} on{" "}
+                  {totalCount.toLocaleString("en")} contributions ·{" "}
                   <a
                     className="font-medium underline underline-offset-4"
                     href="https://github.com/harsh-m-patil"

@@ -2,8 +2,9 @@ import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
+import { ThemeProvider } from "next-themes";
+import { Footer } from "@/components/custom/footer";
 import { Navbar } from "@/components/custom/navbar";
-import { ThemeProvider } from "@/components/providers/theme-provider";
 import { siteConfig } from "@/lib/seo";
 
 const geistSans = Geist({
@@ -81,16 +82,22 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <body
+        id="top"
         className={`${geistSans.variable} ${geistMono.variable} font-sans antialiased`}
       >
         <ThemeProvider
           attribute="class"
-          defaultTheme="system"
+          defaultTheme="dark"
           enableSystem
           disableTransitionOnChange
         >
-          <Navbar />
-          {children}
+          <div className="site-shell">
+            <Navbar />
+            <div className="document">
+              {children}
+              <Footer />
+            </div>
+          </div>
         </ThemeProvider>
         <Analytics />
       </body>

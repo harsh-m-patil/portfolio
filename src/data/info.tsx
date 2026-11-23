@@ -27,12 +27,12 @@ type Social = {
 
 export const socials: Social[] = [
   {
-    name: "Email Me",
+    name: "Email",
     icon: <IconMail className="size-4" />,
     href: "mailto:humpatil1@gmail.com",
   },
   {
-    name: "Github",
+    name: "GitHub",
     icon: <IconBrandGithub className="size-4" />,
     href: "https://github.com/harsh-m-patil",
   },
@@ -42,7 +42,7 @@ export const socials: Social[] = [
     href: "https://www.linkedin.com/in/harshmpatil",
   },
   {
-    name: "X / Twitter",
+    name: "X",
     icon: <IconBrandX className="size-4" />,
     href: "https://x.com/patilharshm",
   },
@@ -87,7 +87,6 @@ export const skillGroups = [
 export const workExperience = [
   {
     company: "Swiggy",
-    iconUrl: "/swiggy.jpeg",
     location: "Bangalore · Onsite",
     roles: [
       {
@@ -118,7 +117,6 @@ export const workExperience = [
   },
   {
     company: "Talnex",
-    iconUrl: "/talnex.png",
     location: "Remote",
     roles: [
       {
@@ -138,7 +136,6 @@ export const workExperience = [
 export const projects = [
   {
     name: "Resume LSP",
-    imageUrl: "/projects/resume-lsp.png",
     description:
       "A language server written in Go that analyzes résumé text inside a code editor.",
     href: "https://github.com/harsh-m-patil/lsp-for-resumes/tree/resume-optimus",
@@ -147,28 +144,24 @@ export const projects = [
   },
   {
     name: "Interview Archive",
-    imageUrl: "/projects/interview.png",
     description: "Find interview questions and share ones you’ve been asked.",
     href: "https://interview-archive.vercel.app/",
     github: "https://github.com/harsh-m-patil/interview-archive",
   },
   {
     name: "WorkSphere",
-    imageUrl: "/projects/worksphere.png",
     description: "A job board connecting candidates with hiring teams.",
     href: "https://worksphere35.vercel.app/",
     github: "https://github.com/harsh-m-patil/worksphere",
   },
   {
     name: "Betternews",
-    imageUrl: "/projects/betternews.png",
     description: "A full-stack take on Hacker News.",
     href: "https://betternews.onrender.com",
     github: "https://github.com/harsh-m-patil/betternews",
   },
   {
     name: "CodeCraft",
-    imageUrl: "/projects/codecraft.png",
     description: "An online code editor and snippet sharing platform.",
     href: "https://coditer.vercel.app/",
     github: "https://github.com/harsh-m-patil/code-crafters",

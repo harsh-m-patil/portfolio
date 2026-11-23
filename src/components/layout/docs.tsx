@@ -14,7 +14,7 @@ export function DocsLayout({ tree, children }: DocsLayoutProps) {
     <TreeContextProvider tree={tree}>
       <div
         id="nd-docs-layout"
-        className="mx-auto max-w-4xl [--fd-nav-height:0px]"
+        className="mx-auto min-h-screen max-w-[50rem] [--fd-nav-height:0px]"
       >
         {children}
       </div>

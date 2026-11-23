@@ -49,14 +49,12 @@ export default function BlogsPage() {
   };
 
   return (
-    <main className="mx-auto max-w-3xl px-5 py-16 sm:px-8">
+    <main className="frame writing-index">
       <Script id="blogs-collection-json-ld" type="application/ld+json">
         {toJsonLd(collectionJsonLd)}
       </Script>
-      <h1 className="mb-12 text-5xl sm:text-7xl font-semibold tracking-tight">
-        Writing
-      </h1>
-      <div className="grid gap-6 border-t border-border pt-6">
+      <h1 className="writing-title">Writing</h1>
+      <div className="writing-list">
         {posts.map((post) => (
           <BlogCard key={post.url} blog={post.data} url={post.url} />
         ))}

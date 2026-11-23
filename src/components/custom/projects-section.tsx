@@ -1,59 +1,53 @@
-import { IconBrandGithub } from "@tabler/icons-react";
-import Image from "next/image";
+import {
+  Archive,
+  Braces,
+  BriefcaseBusiness,
+  ChevronsUpDown,
+  FileCode2,
+  Link2,
+  Newspaper,
+} from "lucide-react";
 import { projects } from "@/data/info";
 import { Section } from "./section";
 
+const marks: Record<string, typeof Braces> = {
+  "Interview Archive": Archive,
+  WorkSphere: BriefcaseBusiness,
+  Betternews: Newspaper,
+  CodeCraft: Braces,
+  "Resume LSP": FileCode2,
+};
 export function ProjectsSection() {
-  const [featured, ...collection] = projects;
   return (
-    <Section id="projects" title="Selected projects">
-      <article className="project-feature">
-        <div className="feature-copy">
-          <p className="text-sm text-neutral-400">Developer tooling / Go</p>
-          <h3>{featured.name}</h3>
-          <p className="max-w-sm leading-relaxed text-neutral-300">
-            {featured.description}
-          </p>
-          <a href={featured.github} className="feature-source">
-            <IconBrandGithub size={17} />
-            View source
-          </a>
-        </div>
-        <div className="feature-art">
-          <Image
-            src={featured.imageUrl}
-            width={1200}
-            height={630}
-            alt="Resume LSP project preview"
-            sizes="(min-width: 960px) 590px, (min-width: 721px) 50vw, 85vw"
-          />
-        </div>
-      </article>
-      <ul className="project-index">
-        {collection.map(({ name, imageUrl, description, href, github }) => (
-          <li key={name}>
-            <a href={href} className="index-project">
-              <Image
-                src={imageUrl}
-                width={160}
-                height={84}
-                alt=""
-                sizes="(min-width: 721px) 96px, 64px"
-              />
-              <div>
-                <h3>{name}</h3>
-                <p>{description}</p>
-              </div>
-            </a>
-            <a
-              href={github}
-              className="index-source"
-              aria-label={`${name} source on GitHub`}
-            >
-              <IconBrandGithub size={18} />
-            </a>
-          </li>
-        ))}
+    <Section id="projects" title="Projects" count={projects.length}>
+      <ul className="project-list">
+        {projects.map(({ name, href, description, github }, index) => {
+          const Icon = marks[name] ?? Braces;
+          return (
+            <li key={name}>
+              <details open={index === 0}>
+                <summary>
+                  <span className="project-symbol">
+                    <Icon />
+                  </span>
+                  <strong>{name}</strong>
+                  <ChevronsUpDown size={14} />
+                </summary>
+                <div className="project-info">
+                  <p>{description}</p>
+                  <a href={github}>Source code</a>
+                </div>
+              </details>
+              <a
+                className="project-url"
+                href={href}
+                aria-label={`Open ${name}`}
+              >
+                <Link2 size={16} />
+              </a>
+            </li>
+          );
+        })}
       </ul>
     </Section>
   );

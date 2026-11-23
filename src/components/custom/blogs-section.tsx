@@ -17,19 +17,16 @@ export function BlogsSection() {
   if (posts.length === 0) return null;
 
   return (
-    <Section id="writing" title="Writing">
-      <ul className="divide-y divide-border">
+    <Section id="writing" title="Blog" count={posts.length}>
+      <ul className="writing-list">
         {posts.map(({ post }) => (
-          <li key={post.url} className="py-4 first:pt-0 last:pb-0">
+          <li key={post.url}>
             <BlogCard blog={post.data} url={post.url} heading="h3" />
           </li>
         ))}
       </ul>
-      <Link
-        href="/blogs"
-        className="mt-4 inline-block text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-      >
-        All posts →
+      <Link href="/blogs" className="all-writing">
+        All writing
       </Link>
     </Section>
   );

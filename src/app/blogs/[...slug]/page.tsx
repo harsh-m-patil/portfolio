@@ -55,7 +55,7 @@ export default async function Page(props: PageProps<"/blogs/[...slug]">) {
   };
 
   return (
-    <DocsPage full={page.data.full}>
+    <DocsPage full={page.data.full} className="article-page">
       <Script id="blog-post-json-ld" type="application/ld+json">
         {toJsonLd(articleJsonLd)}
       </Script>
@@ -63,7 +63,7 @@ export default async function Page(props: PageProps<"/blogs/[...slug]">) {
         href="/blogs"
         className="mb-5 w-fit font-mono text-sm text-muted-foreground hover:underline"
       >
-        ← All writing
+        All writing
       </Link>
       <DocsTitle className="text-balance text-4xl leading-tight tracking-tighter sm:text-5xl">
         {page.data.title}
