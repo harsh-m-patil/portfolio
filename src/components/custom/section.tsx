@@ -1,7 +1,6 @@
 "use client";
 
 import { type RefObject, useEffect, useRef } from "react";
-import { cn } from "@/lib/utils";
 
 /**
  * Applies the reveal-on-scroll effect via `data-reveal` (styles in
@@ -34,46 +33,29 @@ function useRevealRef<T extends HTMLElement>(): RefObject<T | null> {
   return ref;
 }
 
-function Section({ className, ...props }: React.ComponentProps<"section">) {
-  const ref = useRevealRef<HTMLElement>();
-  return <section ref={ref} className={cn(className)} {...props} />;
-}
-
-/** Container whose `[data-reveal-item]` children fade in with a stagger. */
-function RevealGroup({ className, ...props }: React.ComponentProps<"div">) {
-  const ref = useRevealRef<HTMLDivElement>();
-  return <div ref={ref} className={cn(className)} {...props} />;
-}
-
-function SectionHeading({ className, ...props }: React.ComponentProps<"p">) {
-  return <p className={cn("text-muted-foreground/50", className)} {...props} />;
-}
-
-function SectionTitle({ className, ...props }: React.ComponentProps<"span">) {
-  return (
-    <span
-      className={cn(
-        "mr-3 text-black dark:text-white text-2xl font-doto font-extrabold tracking-wider",
-        className,
-      )}
-      {...props}
-    />
-  );
-}
-
-function SectionDescription({
-  className,
-  ...props
-}: React.ComponentProps<"p">) {
-  return (
-    <p className={cn("text-muted-foreground/80 mt-2", className)} {...props} />
-  );
-}
-
-export {
-  Section,
-  RevealGroup,
-  SectionHeading,
-  SectionTitle,
-  SectionDescription,
+type SectionProps = {
+  id: string;
+  title: string;
+  children: React.ReactNode;
 };
+
+export function Section({ id, title, children }: SectionProps) {
+  const ref = useRevealRef<HTMLElement>();
+
+  return (
+    <section
+      id={id}
+      ref={ref}
+      aria-labelledby={`${id}-heading`}
+      className="grid scroll-mt-6 gap-4 border-t border-border py-7 sm:grid-cols-[8rem_minmax(0,1fr)] sm:gap-6 sm:py-9"
+    >
+      <h2
+        id={`${id}-heading`}
+        className="pt-0.5 font-mono text-xs font-medium tracking-wider text-muted-foreground uppercase"
+      >
+        {title}
+      </h2>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}

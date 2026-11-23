@@ -14,12 +14,7 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import type { GitHubContributionActivity } from "@/lib/github-contributions";
-import {
-  Section,
-  SectionDescription,
-  SectionHeading,
-  SectionTitle,
-} from "./section";
+import { Section } from "./section";
 
 type GitHubContributionsGraphProps = {
   contributions: GitHubContributionActivity[];
@@ -30,44 +25,25 @@ export function GitHubContributionsGraph({
 }: GitHubContributionsGraphProps) {
   if (contributions.length === 0) {
     return (
-      <Section>
-        <SectionHeading>
-          <SectionTitle>GitHub</SectionTitle>
-          Recent contributions
-        </SectionHeading>
-        <SectionDescription>
+      <Section id="github" title="GitHub activity">
+        <p className="text-sm text-muted-foreground">
           Couldn&apos;t load contributions right now.
-        </SectionDescription>
+        </p>
       </Section>
     );
   }
 
   return (
-    <Section>
-      <SectionHeading>
-        <SectionTitle>GitHub</SectionTitle>
-        Recent contributions
-      </SectionHeading>
-      <SectionDescription>
-        A quick look at the last year of public activity.
-      </SectionDescription>
-      <div className="mt-4 rounded-2xl border border-muted/60 bg-muted/30 p-4 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] uppercase tracking-[0.25em] text-muted-foreground/70">
-          <span>Last 12 months</span>
-          <a
-            className="font-mono text-[11px] tracking-[0.12em] text-muted-foreground/70 transition-colors duration-160 ease-[var(--ease-out)] supports-[hover:hover]:hover:text-foreground"
-            href="https://github.com/harsh-m-patil"
-            target="_blank"
-            rel="noreferrer"
-          >
-            harsh-m-patil
-          </a>
-        </div>
+    <Section id="github" title="GitHub activity">
+      <div className="min-w-0">
+        <p className="mb-2 font-mono text-xs text-muted-foreground">
+          Last 12 months
+        </p>
         <ContributionGraph
-          className="mx-auto pt-3"
+          className="pt-1"
           data={contributions}
-          blockSize={10}
-          blockMargin={2}
+          blockSize={8}
+          blockMargin={1}
           blockRadius={1}
         >
           <ContributionGraphCalendar

@@ -1,5 +1,3 @@
-import type { CSSProperties } from "react";
-import { CodeTitle } from "@/components/custom/code-title";
 import {
   aiTools,
   databases,
@@ -7,61 +5,36 @@ import {
   technologies,
   tools,
 } from "@/data/info";
-import {
-  RevealGroup,
-  Section,
-  SectionDescription,
-  SectionHeading,
-  SectionTitle,
-} from "./section";
+import { Section } from "./section";
 import { SkillBadge } from "./skill-badge";
 
-type Skill = {
-  name: string;
-  icon: React.ReactNode;
-  favourite?: boolean;
-};
-
-function SkillList({ skills }: { skills: Skill[] }) {
-  return (
-    <RevealGroup className="flex py-3 gap-3 flex-wrap">
-      {skills.map((s, i) => (
-        <div
-          key={s.name}
-          data-reveal-item
-          style={{ "--reveal-index": i } as CSSProperties}
-        >
-          <SkillBadge favourite={s.favourite}>
-            {s.icon}
-            {s.name}
-          </SkillBadge>
-        </div>
-      ))}
-    </RevealGroup>
-  );
-}
+const skillGroups = [
+  { label: "Languages", skills: languages },
+  { label: "Frameworks & technologies", skills: technologies },
+  { label: "Databases", skills: databases },
+  { label: "Developer tools", skills: tools },
+  { label: "AI tools", skills: aiTools },
+];
 
 export function SkillsSection() {
   return (
-    <Section>
-      <SectionHeading>
-        <SectionTitle>Skills</SectionTitle>
-        Tech I like and use
-      </SectionHeading>
-      <SectionDescription>
-        These are some of the techlogies that I have learned and grown to love
-        over my tech journey.
-      </SectionDescription>
-      <CodeTitle>LANGUAGES</CodeTitle>
-      <SkillList skills={languages} />
-      <CodeTitle>FRAMEWORKS/ TECHNOLOGIES</CodeTitle>
-      <SkillList skills={technologies} />
-      <CodeTitle>DATABASES</CodeTitle>
-      <SkillList skills={databases} />
-      <CodeTitle>DEVELOPER TOOLS</CodeTitle>
-      <SkillList skills={tools} />
-      <CodeTitle>AI DEVELOPER TOOLS</CodeTitle>
-      <SkillList skills={aiTools} />
+    <Section id="skills" title="Skills">
+      <div className="divide-y divide-border">
+        {skillGroups.map(({ label, skills }) => (
+          <div key={label} className="py-5 first:pt-0 last:pb-0">
+            <h3 className="mb-3 text-sm font-semibold tracking-tight">
+              {label}
+            </h3>
+            <ul className="grid grid-cols-2 gap-x-3 gap-y-2 md:grid-cols-3">
+              {skills.map(({ name, icon }) => (
+                <li key={name}>
+                  <SkillBadge name={name} icon={icon} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
     </Section>
   );
 }

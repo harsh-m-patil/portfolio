@@ -62,17 +62,14 @@ export const languages = [
   {
     name: "Java",
     icon: <Java />,
-    favourite: false,
   },
   {
     name: "JavaScript",
     icon: <Javascript />,
-    favourite: false,
   },
   {
     name: "TypeScript",
     icon: <Typescript />,
-    favourite: true,
   },
 ];
 
@@ -80,37 +77,30 @@ export const technologies = [
   {
     name: "React",
     icon: <ReactDark />,
-    favourite: false,
   },
   {
     name: "Next.js",
     icon: <IconBrandNextjs />,
-    favourite: false,
   },
   {
     name: "Hono",
     icon: <Hono />,
-    favourite: true,
   },
   {
     name: "TailwindCSS",
     icon: <Tailwindcss />,
-    favourite: false,
   },
   {
     name: "tRPC",
     icon: <Trpc />,
-    favourite: false,
   },
   {
     name: "Tanstack Query",
     icon: <Reactquery />,
-    favourite: true,
   },
   {
     name: "Node.js",
     icon: <IconBrandNodejs />,
-    favourite: false,
   },
 ];
 
@@ -118,17 +108,14 @@ export const databases = [
   {
     name: "MongoDB",
     icon: <MongodbIconDark />,
-    favourite: false,
   },
   {
     name: "PostgreSQL",
     icon: <Postgresql />,
-    favourite: true,
   },
   {
     name: "Redis",
     icon: <Redis />,
-    favourite: false,
   },
 ];
 
@@ -136,27 +123,22 @@ export const tools = [
   {
     name: "Git",
     icon: <Git />,
-    favourite: true,
   },
   {
     name: "GitHub",
     icon: <GithubDark />,
-    favourite: false,
   },
   {
     name: "Docker",
     icon: <Docker />,
-    favourite: false,
   },
   {
     name: "Vercel",
     icon: <Vercel />,
-    favourite: false,
   },
   {
     name: "Postman",
     icon: <Postman />,
-    favourite: false,
   },
 ];
 
@@ -164,57 +146,72 @@ export const aiTools = [
   {
     name: "Pi",
     icon: <PiLogo />,
-    favourite: true,
   },
   {
     name: "Opencode",
     icon: <OpencodeIcon />,
-    favourite: false,
   },
   {
     name: "Claude Code",
     icon: <Claude />,
-    favourite: false,
   },
   {
     name: "Cursor",
     icon: <Cursor />,
-    favourite: false,
   },
   {
     name: "GitHub Copilot",
     icon: <GitHubCopilot />,
-    favourite: false,
   },
 ];
 
 export const workExperience = [
   {
     company: "Swiggy",
-    role: "Gen AI Intern",
-    type: "intern",
     iconUrl: "/swiggy.jpeg",
-    period: "Oct 2025 - Present",
-    location: "Onsite - Bangalore",
-    points: [
-      "Built automation workflows in n8n that cut task time by ~95%.",
-      "Shipped custom MCP integrations for n8n to make AI-assisted flows actually work.",
-      "Set up CI/CD on AWS and wrote end-to-end tests so deploys behave.",
-      "Teaming up with AI Infra & Governance folks on enterprise-scale AI stuff.",
+    location: "Bangalore · Onsite",
+    roles: [
+      {
+        title: "Associate Software Development Engineer",
+        type: "Full-time",
+        period: "Oct 2026 – Present",
+        current: true,
+        highlight:
+          "Build and operate Swiggy’s model runtime for deployment and inference.",
+        contributions: [
+          "Develop the control plane for model deployments and features on the ML Platform team.",
+          "Built an MCP server that gives AI assistants access to the internal model control plane.",
+          "Contribute to infrastructure migration between regions.",
+        ],
+      },
+      {
+        title: "Gen AI Intern",
+        type: "Internship",
+        period: "Oct 2025 – Sep 2026",
+        highlight: "Cut task time by ~95% with n8n automation.",
+        contributions: [
+          "Shipped custom MCP integrations for AI-assisted workflows in n8n.",
+          "Set up CI/CD on AWS and wrote end-to-end tests.",
+          "Partnered with AI Infra & Governance on enterprise AI initiatives.",
+        ],
+      },
     ],
   },
   {
     company: "Talnex",
-    role: "Full Stack Developer Intern",
-    type: "intern",
     iconUrl: "/talnex.png",
-    period: "Aug 2025 - Sep 2025",
     location: "Remote",
-    points: [
-      "Built backend features in a production Next.js app with Supabase Postgres, kept it stable and fast.",
-      "Designed and maintained REST APIs so product stuff could actually talk to each other.",
-      "Fixed a nasty production bug, cut downtime by ~40%.",
-      "Worked with a 10-dev team on Git/GitHub, reviews, and agile rituals.",
+    roles: [
+      {
+        title: "Full Stack Developer Intern",
+        type: "Internship",
+        period: "Aug 2025 – Sep 2025",
+        highlight: "Reduced downtime by ~40% by fixing a production bug.",
+        contributions: [
+          "Built backend features and maintained REST APIs for a production Next.js app using Supabase Postgres.",
+          "Worked on a 10-developer team using Git and GitHub, with code reviews and agile practices.",
+        ],
+      },
     ],
   },
 ];

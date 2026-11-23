@@ -9,7 +9,7 @@ import { ModeToggle } from "./mode-toggle";
 
 export function Navbar() {
   return (
-    <nav className="flex gap-3 max-w-2xl mx-auto items-center justify-end p-4">
+    <nav className="mx-auto flex max-w-3xl items-center justify-end gap-3 px-5 py-4 sm:px-8">
       <Tooltip>
         <TooltipTrigger asChild>
           <Link

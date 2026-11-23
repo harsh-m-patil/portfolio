@@ -1,6 +1,6 @@
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { Card } from "../ui/card";
 
 type BlogCardProps = {
   blog: {
@@ -9,39 +9,44 @@ type BlogCardProps = {
     imageUrl?: string | undefined;
   };
   url: string;
+  heading?: "h2" | "h3";
 };
 
-export function BlogCard({ blog, url }: BlogCardProps) {
+export function BlogCard({
+  blog,
+  url,
+  heading: Heading = "h2",
+}: BlogCardProps) {
   return (
-    <Card className="group grid grid-cols-4 gap-2 rounded-md border p-0 transition-[transform,border-color,box-shadow] duration-200 ease-[var(--ease-out)] supports-[hover:hover]:hover:-translate-y-0.5 supports-[hover:hover]:hover:shadow-md">
-      <div className="col-span-4 sm:col-span-1">
-        {blog.imageUrl && (
-          <Link
-            href={url}
-            className="block h-full overflow-hidden rounded-l-md"
-          >
-            <Image
-              src={blog.imageUrl}
-              height="400"
-              width="400"
-              alt={blog.title}
-              className="h-full w-full rounded-l-md object-cover transition-transform duration-300 ease-[var(--ease-out)] supports-[hover:hover]:group-hover:scale-[1.02]"
+    <article>
+      <Link
+        href={url}
+        className="group flex items-start gap-3 rounded-md focus-visible:outline-2 focus-visible:outline-offset-4 sm:gap-4"
+      >
+        {blog.imageUrl ? (
+          <Image
+            src={blog.imageUrl}
+            height={100}
+            width={160}
+            alt=""
+            className="aspect-[8/5] w-14 shrink-0 rounded-md border border-border object-cover sm:w-20"
+          />
+        ) : null}
+        <div className="min-w-0">
+          <Heading className="font-semibold tracking-tight underline-offset-4 group-hover:underline">
+            {blog.title}{" "}
+            <ArrowUpRight
+              aria-hidden="true"
+              className="inline size-3.5 text-muted-foreground"
             />
-          </Link>
-        )}
-      </div>
-      <div className="text-muted-foreground py-3 px-2 col-span-4 sm:col-span-3">
-        <p className="text-xl text-foreground">{blog.title}</p>
-        <p className="mt-2 text-muted-foreground">{blog.description}</p>
-        <div className="flex w-full justify-end px-4 py-3">
-          <Link
-            href={url}
-            className="underline tracking-widest transition-[color,opacity,transform] duration-150 ease-[var(--ease-out)] supports-[hover:hover]:hover:text-foreground active:scale-[0.97]"
-          >
-            Read article
-          </Link>
+          </Heading>
+          {blog.description ? (
+            <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+              {blog.description}
+            </p>
+          ) : null}
         </div>
-      </div>
-    </Card>
+      </Link>
+    </article>
   );
 }

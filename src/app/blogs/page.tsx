@@ -49,17 +49,12 @@ export default function BlogsPage() {
   };
 
   return (
-    <main className="max-w-2xl mx-auto px-4 py-8">
+    <main className="mx-auto max-w-3xl px-5 py-8 sm:px-8">
       <Script id="blogs-collection-json-ld" type="application/ld+json">
         {toJsonLd(collectionJsonLd)}
       </Script>
-      <div className="flex items-center gap-4 mb-8">
-        <h1 className="text-4xl font-bold font-doto">Blogs</h1>
-        <p className="text-muted-foreground">
-          Which I did'nt write using chatgpt
-        </p>
-      </div>
-      <div className="flex flex-col gap-4">
+      <h1 className="mb-8 text-4xl font-semibold tracking-tight">Writing</h1>
+      <div className="grid gap-6 border-t border-border pt-6">
         {posts.map((post) => (
           <BlogCard key={post.url} blog={post.data} url={post.url} />
         ))}

@@ -1,69 +1,69 @@
 import { IconBrandGithub } from "@tabler/icons-react";
-import { ExternalLink } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
-import type { CSSProperties } from "react";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { projects } from "@/data/info";
-import { RevealGroup, Section, SectionHeading, SectionTitle } from "./section";
+import { cn } from "@/lib/utils";
+import { Section } from "./section";
 
 export function ProjectsSection() {
   return (
-    <Section>
-      <SectionHeading>
-        <SectionTitle>Projects</SectionTitle>
-        Which i totally made by myself.
-      </SectionHeading>
-      <RevealGroup className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-6">
-        {projects.map((p, i) => (
-          <div
-            key={p.name}
-            data-reveal-item
-            style={{ "--reveal-index": i } as CSSProperties}
-          >
-            <Card className="pt-0 bg-background/80 transition-[border-color,background-color,box-shadow,transform] duration-200 ease-[var(--ease-out)] supports-[hover:hover]:hover:border-dotted supports-[hover:hover]:hover:shadow-lg supports-[hover:hover]:hover:-translate-y-0.5">
-              <CardHeader className="p-0 m-0">
-                <Image
-                  src={p.imageUrl}
-                  height="150"
-                  width="150"
-                  loading="lazy"
-                  className="object-cover rounded-t-xl w-full max-h-40"
-                  alt={p.name}
-                ></Image>
-              </CardHeader>
-              <CardContent>
-                <div className="flex justify-between items-center">
-                  {p.name}
-                  <div className="flex gap-4">
-                    <Link
-                      href={p.github}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`${p.name} source code on GitHub`}
-                      className="text-muted-foreground transition-[color,transform] duration-160 ease-[var(--ease-out)] supports-[hover:hover]:hover:text-foreground active:scale-[0.9]"
-                    >
-                      <IconBrandGithub className="size-4" />
-                    </Link>
-                    <Link
-                      href={p.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      aria-label={`${p.name} live demo`}
-                      className="text-muted-foreground transition-[color,transform] duration-160 ease-[var(--ease-out)] supports-[hover:hover]:hover:text-foreground active:scale-[0.9]"
-                    >
-                      <ExternalLink className="size-4" />
-                    </Link>
-                  </div>
-                </div>
-                <div className="text-sm pt-1 text-muted-foreground">
-                  {p.description}
-                </div>
-              </CardContent>
-            </Card>
-          </div>
-        ))}
-      </RevealGroup>
+    <Section id="projects" title="Selected projects">
+      <ul className="divide-y divide-border">
+        {projects.map(
+          ({ name, imageUrl, description, href, github }, index) => (
+            <li
+              key={name}
+              className="flex flex-wrap items-start gap-3 py-4 first:pt-0 last:pb-0 sm:gap-4"
+            >
+              <Image
+                src={imageUrl}
+                width={index === 0 ? 1200 : 160}
+                height={index === 0 ? 630 : 100}
+                sizes={
+                  index === 0
+                    ? "(min-width: 768px) 552px, (min-width: 640px) calc(100vw - 216px), calc(100vw - 40px)"
+                    : "(min-width: 640px) 80px, 56px"
+                }
+                alt=""
+                className={cn(
+                  "shrink-0 rounded-lg border border-border bg-muted object-cover",
+                  index === 0
+                    ? "aspect-[40/21] w-full"
+                    : "aspect-[8/5] w-14 sm:w-20",
+                )}
+              />
+              <div className="min-w-0 flex-1">
+                <h3 className="font-semibold tracking-tight">
+                  <a
+                    href={href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-1.5 underline-offset-4 hover:underline"
+                  >
+                    {name}
+                    <ArrowUpRight
+                      aria-hidden="true"
+                      className="size-3.5 shrink-0 text-muted-foreground"
+                    />
+                  </a>
+                </h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
+                  {description}
+                </p>
+              </div>
+              <a
+                href={github}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`${name} source code on GitHub`}
+                className="-mt-1.5 inline-flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground"
+              >
+                <IconBrandGithub aria-hidden="true" className="size-4" />
+              </a>
+            </li>
+          ),
+        )}
+      </ul>
     </Section>
   );
 }
