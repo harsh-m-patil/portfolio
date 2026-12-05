@@ -29,6 +29,7 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
 import { socials } from "@/data/info";
 import { type LayoutNode, leaves, splitKey } from "./layout";
@@ -45,6 +46,21 @@ import {
 
 const SWIPE_MIN_PX = 60;
 const SWIPE_MAX_MS = 600;
+const STACKED_PANES_QUERY = "(max-width: 800px)";
+
+function subscribeToStackedPanes(onChange: () => void) {
+  const query = window.matchMedia(STACKED_PANES_QUERY);
+  query.addEventListener("change", onChange);
+  return () => query.removeEventListener("change", onChange);
+}
+
+function getStackedPanes() {
+  return window.matchMedia(STACKED_PANES_QUERY).matches;
+}
+
+function getServerStackedPanes() {
+  return false;
+}
 
 /** Horizontal swipes on touch screens switch windows. */
 function useSwipeWindows() {
@@ -59,7 +75,12 @@ function useSwipeWindows() {
     function onStart(event: TouchEvent) {
       const touch = event.touches[0];
       start =
-        event.touches.length === 1 && touch
+        event.touches.length === 1 &&
+        touch &&
+        !(
+          event.target instanceof Element &&
+          event.target.closest(".split-handle")
+        )
           ? { x: touch.clientX, y: touch.clientY, t: event.timeStamp }
           : null;
     }
@@ -125,6 +146,11 @@ function windowFlags(state: MuxState, index: number) {
 
 function MuxWindow() {
   const { state } = useMux();
+  const stacked = useSyncExternalStore(
+    subscribeToStackedPanes,
+    getStackedPanes,
+    getServerStackedPanes,
+  );
   const [fresh, setFresh] = useState(true);
   useEffect(() => {
     const timer = setTimeout(() => setFresh(false), 400);
@@ -145,20 +171,20 @@ function MuxWindow() {
       {zoomed ? (
         <PaneContent leaf={zoomed} />
       ) : (
-        <LayoutView node={win.layout} />
+        <LayoutView node={win.layout} stacked={stacked} />
       )}
     </main>
   );
 }
 
-function LayoutView({ node }: { node: LayoutNode }) {
+function LayoutView({ node, stacked }: { node: LayoutNode; stacked: boolean }) {
   const { actions } = useMux();
   if (node.type === "pane") return <PaneContent leaf={node} />;
   return (
     <Resizable
       key={splitKey(node)}
       className="split"
-      orientation={node.dir === "row" ? "horizontal" : "vertical"}
+      orientation={stacked || node.dir === "col" ? "vertical" : "horizontal"}
       layout={node.sizes}
       onLayoutChange={(layout) => actions.setSizes(node.id, layout)}
     >
@@ -171,7 +197,7 @@ function LayoutView({ node }: { node: LayoutNode }) {
             />
           )}
           <ResizablePanel className="split-panel" minSize={6}>
-            <LayoutView node={child} />
+            <LayoutView node={child} stacked={stacked} />
           </ResizablePanel>
         </Fragment>
       ))}

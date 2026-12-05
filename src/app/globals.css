@@ -429,16 +429,17 @@ body:has(.mux) {
   flex: 1;
 }
 .split-handle {
+  --handle-size: var(--gap);
   position: relative;
   flex: none;
   outline: none;
 }
 .split-handle[data-orientation="horizontal"] {
-  width: var(--gap);
+  width: var(--handle-size);
   cursor: col-resize;
 }
 .split-handle[data-orientation="vertical"] {
-  height: var(--gap);
+  height: var(--handle-size);
   cursor: row-resize;
 }
 .split-handle::after {
@@ -457,6 +458,24 @@ body:has(.mux) {
 }
 .split-handle:is([data-hovering], [data-dragging], :focus-visible)::after {
   opacity: 0.8;
+}
+@media (pointer: coarse) {
+  .split-handle {
+    --handle-size: 24px;
+  }
+  .split-handle::after {
+    width: 32px;
+    height: 3px;
+    translate: -50% -50%;
+    opacity: 0.35;
+  }
+  .split-handle[data-orientation]::after {
+    inset: 50% auto auto 50%;
+  }
+  .split-handle[data-orientation="horizontal"]::after {
+    width: 3px;
+    height: 32px;
+  }
 }
 
 /* panes */
@@ -929,14 +948,6 @@ body:has(.mux) {
   }
   .win {
     overflow: hidden;
-  }
-  .split {
-    gap: var(--gap);
-    /* biome-ignore lint/complexity/noImportantStyles: beats resizable's inline layout */
-    flex-direction: column !important;
-  }
-  .split-handle {
-    display: none;
   }
   .help-body {
     grid-template-columns: minmax(0, 1fr);
