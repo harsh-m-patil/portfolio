@@ -4,8 +4,8 @@ import Script from "next/script";
 import { Mux } from "@/components/mux/mux";
 import { type ListCounts, MuxProvider } from "@/components/mux/mux-context";
 import { projects, readme, workExperience } from "@/data/info";
-import { siteConfig, toJsonLd, toValidDate } from "@/lib/seo";
-import { source } from "@/lib/source";
+import { siteConfig, toJsonLd } from "@/lib/seo";
+import { getPostsByLastModified } from "@/lib/source";
 
 export const metadata: Metadata = {
   title: "Home",
@@ -16,16 +16,12 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
-  const posts = source
-    .getPages()
-    .map((post) => ({ post, date: toValidDate(post.data.lastModified) }))
-    .sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0))
-    .map(({ post, date }) => ({
-      title: post.data.title,
-      description: post.data.description,
-      url: post.url,
-      date: date ? format(date, "yyyy-MM-dd") : undefined,
-    }));
+  const posts = getPostsByLastModified().map(({ post, date }) => ({
+    title: post.data.title,
+    description: post.data.description,
+    url: post.url,
+    date: date ? format(date, "yyyy-MM-dd") : undefined,
+  }));
 
   const counts: ListCounts = {
     projects: projects.length,

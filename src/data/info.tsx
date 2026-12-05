@@ -39,8 +39,7 @@ export type ReadmeLine = [
 export const readme: ReadmeLine[] = [
   ["h1", "# Harshwardhan Patil"],
   ["", ""],
-  ["p", "Software engineer on the ML Platform team at Swiggy,"],
-  ["p", "building the runtime that deploys and serves models."],
+  ["p", "Software engineer on the ML Platform team at Swiggy."],
   ["", ""],
   ["h2", "## now"],
   ["li", "- control plane for model deployments"],
@@ -133,9 +132,9 @@ export const workExperience = [
         period: "Oct 2026 – Present",
         current: true,
         highlight:
-          "Build and operate Swiggy’s model runtime for deployment and inference.",
+          "Part of the ML Platform team supporting model deployment and inference.",
         contributions: [
-          "Develop the control plane for model deployments and features on the ML Platform team.",
+          "Contribute to the model deployment control plane and other ML Platform features.",
           "Built an MCP server that gives AI assistants access to the internal model control plane.",
           "Contribute to infrastructure migration between regions.",
         ],

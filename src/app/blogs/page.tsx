@@ -53,6 +53,12 @@ export default function BlogsPage() {
       <Script id="blogs-collection-json-ld" type="application/ld+json">
         {toJsonLd(collectionJsonLd)}
       </Script>
+      <Link
+        href="/portfolio"
+        className="mb-5 inline-block text-sm text-fd-muted-foreground hover:underline"
+      >
+        ← Portfolio
+      </Link>
       <h1 className="text-4xl font-semibold tracking-tight">Writing</h1>
       <p className="mt-2 text-fd-muted-foreground">
         Notes on backend engineering, web performance and building with AI.

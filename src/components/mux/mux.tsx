@@ -367,6 +367,9 @@ function MuxStatus() {
         <button type="button" onClick={() => actions.run("list-keys")}>
           ? help
         </button>
+        <Link href="/portfolio" className="status-simple">
+          Simple view
+        </Link>
         <Clock />
       </span>
     </footer>

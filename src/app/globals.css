@@ -599,6 +599,17 @@ body:has(.mux) {
 .status-right button:hover {
   color: var(--mx-ink);
 }
+.status-simple {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.55rem;
+  border-radius: 4px;
+  background: var(--mx-raised);
+  color: var(--mx-ink);
+}
+.status-simple:hover {
+  color: var(--mx-focus);
+}
 
 /* help */
 .help-backdrop {
@@ -953,9 +964,17 @@ body:has(.mux) {
     grid-template-columns: minmax(0, 1fr);
   }
   .status {
+    gap: 0.5rem;
     height: 40px;
   }
-  .status-right > :not(:last-child) {
+  .status-right {
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .status-simple {
+    min-height: 36px;
+  }
+  .status-right > :not(.status-simple, :last-child) {
     display: none;
   }
 }
