@@ -25,6 +25,43 @@ type Social = {
   href: string;
 };
 
+export const windows = [
+  { id: "home", label: "home", command: "nvim", badge: "nv", hue: "green" },
+] as const;
+
+export type WindowId = (typeof windows)[number]["id"];
+
+export type ReadmeLine = [
+  kind: "h1" | "h2" | "li" | "p" | "dim" | "",
+  text: string,
+];
+
+export const readme: ReadmeLine[] = [
+  ["h1", "# Harshwardhan Patil"],
+  ["", ""],
+  ["p", "Software engineer on the ML Platform team at Swiggy,"],
+  ["p", "building the runtime that deploys and serves models."],
+  ["", ""],
+  ["h2", "## now"],
+  ["li", "- control plane for model deployments"],
+  ["li", "- an MCP server so AI assistants can drive it"],
+  ["li", "- migrating infrastructure between regions"],
+];
+
+export const readmeOutro: ReadmeLine[] = [
+  ["dim", "<!-- i to ask claude, ? for keybindings -->"],
+];
+
+export const fetchInfo: [key: string, value: string][] = [
+  ["role", "Associate SDE · ML Platform"],
+  ["company", "Swiggy"],
+  ["location", "Bengaluru, India"],
+  ["os", "NixOS"],
+  ["shell", "zsh"],
+  ["editor", "neovim"],
+  ["langs", "TypeScript, Java"],
+];
+
 export const socials: Social[] = [
   {
     name: "Email",
@@ -87,6 +124,7 @@ export const skillGroups = [
 export const workExperience = [
   {
     company: "Swiggy",
+    logo: "/swiggy.jpeg",
     location: "Bangalore · Onsite",
     roles: [
       {
@@ -117,6 +155,7 @@ export const workExperience = [
   },
   {
     company: "Talnex",
+    logo: "/talnex.png",
     location: "Remote",
     roles: [
       {
@@ -136,6 +175,8 @@ export const workExperience = [
 export const projects = [
   {
     name: "Resume LSP",
+    repo: "resume-lsp",
+    image: "/projects/resume-lsp.png",
     description:
       "A language server written in Go that analyzes résumé text inside a code editor.",
     href: "https://github.com/harsh-m-patil/lsp-for-resumes/tree/resume-optimus",
@@ -144,24 +185,32 @@ export const projects = [
   },
   {
     name: "Interview Archive",
+    repo: "interview-archive",
+    image: "/projects/interview.png",
     description: "Find interview questions and share ones you’ve been asked.",
     href: "https://interview-archive.vercel.app/",
     github: "https://github.com/harsh-m-patil/interview-archive",
   },
   {
     name: "WorkSphere",
+    repo: "worksphere",
+    image: "/projects/worksphere.png",
     description: "A job board connecting candidates with hiring teams.",
     href: "https://worksphere35.vercel.app/",
     github: "https://github.com/harsh-m-patil/worksphere",
   },
   {
     name: "Betternews",
+    repo: "betternews",
+    image: "/projects/betternews.png",
     description: "A full-stack take on Hacker News.",
     href: "https://betternews.onrender.com",
     github: "https://github.com/harsh-m-patil/betternews",
   },
   {
     name: "CodeCraft",
+    repo: "codecraft",
+    image: "/projects/codecraft.png",
     description: "An online code editor and snippet sharing platform.",
     href: "https://coditer.vercel.app/",
     github: "https://github.com/harsh-m-patil/code-crafters",

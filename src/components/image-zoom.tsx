@@ -1,7 +1,7 @@
 "use client";
 
 import { Image, type ImageProps } from "fumadocs-core/framework";
-import { type ImgHTMLAttributes } from "react";
+import type { ImgHTMLAttributes } from "react";
 import "../styles/image-zoom.css";
 import Zoom, { type UncontrolledProps } from "react-medium-image-zoom";
 

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import Script from "next/script";
-import { BlogCard } from "@/components/custom/blog-card";
 import { absoluteUrl, siteConfig, toJsonLd } from "@/lib/seo";
 import { source as blog } from "@/lib/source";
 
@@ -49,16 +49,29 @@ export default function BlogsPage() {
   };
 
   return (
-    <main className="frame writing-index">
+    <main className="mx-auto w-full max-w-3xl px-4 py-12">
       <Script id="blogs-collection-json-ld" type="application/ld+json">
         {toJsonLd(collectionJsonLd)}
       </Script>
-      <h1 className="writing-title">Writing</h1>
-      <div className="writing-list">
+      <h1 className="text-4xl font-semibold tracking-tight">Writing</h1>
+      <p className="mt-2 text-fd-muted-foreground">
+        Notes on backend engineering, web performance and building with AI.
+      </p>
+      <ul className="mt-10 divide-y divide-fd-border border-y border-fd-border">
         {posts.map((post) => (
-          <BlogCard key={post.url} blog={post.data} url={post.url} />
+          <li key={post.url}>
+            <Link
+              href={post.url}
+              className="block py-5 transition-colors hover:text-fd-primary"
+            >
+              <h2 className="text-lg font-medium">{post.data.title}</h2>
+              <p className="mt-1 text-sm text-fd-muted-foreground">
+                {post.data.description}
+              </p>
+            </Link>
+          </li>
         ))}
-      </div>
+      </ul>
     </main>
   );
 }

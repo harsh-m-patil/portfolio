@@ -25,6 +25,8 @@ export const docs = defineDocs({
 export default defineConfig({
   lastModifiedTime: "git",
   mdxOptions: {
-    // MDX options
+    rehypeCodeOptions: {
+      themes: { light: "tokyo-night", dark: "tokyo-night" },
+    },
   },
 });

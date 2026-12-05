@@ -6,7 +6,7 @@ import { source } from "@/lib/source";
 export default function Layout({ children }: LayoutProps<"/blogs">) {
   const base = baseOptions();
   return (
-    <RootProvider>
+    <RootProvider theme={{ enabled: false }}>
       <DocsLayout tree={source.pageTree} {...base}>
         {children}
       </DocsLayout>

@@ -3,6 +3,7 @@ import { createMDX } from "fumadocs-mdx/next";
 /** @type {import('next').NextConfig} */
 const config = {
   reactStrictMode: true,
+  transpilePackages: ["@wterm/dom", "@wterm/react"],
   experimental: {
     optimizePackageImports: [
       "lucide-react",

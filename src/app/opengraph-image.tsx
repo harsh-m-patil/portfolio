@@ -14,8 +14,8 @@ export default async function OpenGraphImage() {
         display: "flex",
         width: "100%",
         height: "100%",
-        background: "#09090b",
-        color: "#eeeef1",
+        background: "#15161f",
+        color: "#c0caf5",
         fontFamily: "sans-serif",
       }}
     >
@@ -28,7 +28,7 @@ export default async function OpenGraphImage() {
           padding: "62px",
         }}
       >
-        <span style={{ color: "#a1a1aa", fontSize: 25 }}>harshmpatil.xyz</span>
+        <span style={{ color: "#7aa2f7", fontSize: 25 }}>harshmpatil.xyz</span>
         <div
           style={{
             display: "flex",
@@ -41,7 +41,7 @@ export default async function OpenGraphImage() {
           <span>Harshwardhan</span>
           <span>Patil.</span>
         </div>
-        <span style={{ fontSize: 27, color: "#b0b0ba" }}>
+        <span style={{ fontSize: 27, color: "#a9b1d6" }}>
           Software engineer at Swiggy
         </span>
       </div>
@@ -51,7 +51,7 @@ export default async function OpenGraphImage() {
           width: 425,
           alignItems: "center",
           justifyContent: "center",
-          background: "#18181b",
+          background: "#111118",
         }}
       >
         {/* biome-ignore lint/performance/noImgElement: ImageResponse embeds image bytes. */}

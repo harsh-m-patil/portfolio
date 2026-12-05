@@ -1,13 +1,11 @@
+import { format } from "date-fns";
 import type { Metadata } from "next";
 import Script from "next/script";
-import { BlogsSection } from "@/components/custom/blogs-section";
-import { GitHubContributionsSection } from "@/components/custom/github-contributions-section";
-import { HeroSection } from "@/components/custom/hero-section";
-import { ProjectsSection } from "@/components/custom/projects-section";
-import { Section } from "@/components/custom/section";
-import { SkillsSection } from "@/components/custom/skills-section";
-import { WorkExperienceSection } from "@/components/custom/work-experience-section";
-import { siteConfig, toJsonLd } from "@/lib/seo";
+import { Mux } from "@/components/mux/mux";
+import { type ListCounts, MuxProvider } from "@/components/mux/mux-context";
+import { projects, readme, workExperience } from "@/data/info";
+import { siteConfig, toJsonLd, toValidDate } from "@/lib/seo";
+import { source } from "@/lib/source";
 
 export const metadata: Metadata = {
   title: "Home",
@@ -18,6 +16,23 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
+  const posts = source
+    .getPages()
+    .map((post) => ({ post, date: toValidDate(post.data.lastModified) }))
+    .sort((a, b) => (b.date?.getTime() ?? 0) - (a.date?.getTime() ?? 0))
+    .map(({ post, date }) => ({
+      title: post.data.title,
+      description: post.data.description,
+      url: post.url,
+      date: date ? format(date, "yyyy-MM-dd") : undefined,
+    }));
+
+  const counts: ListCounts = {
+    projects: projects.length,
+    work: workExperience.reduce((n, { roles }) => n + roles.length, 0),
+    writing: posts.length,
+  };
+
   const personJsonLd = {
     "@context": "https://schema.org",
     "@type": "Person",
@@ -37,32 +52,40 @@ export default function Home() {
   };
 
   return (
-    <main className="frame folio">
+    <>
       <Script id="person-json-ld" type="application/ld+json">
         {toJsonLd(personJsonLd)}
       </Script>
       <Script id="website-json-ld" type="application/ld+json">
         {toJsonLd(websiteJsonLd)}
       </Script>
-      <HeroSection />
-      <GitHubContributionsSection />
-      <Section id="about" title="About">
-        <ul className="about-copy">
-          <li>
-            I build model deployment and inference systems on the ML Platform
-            team at Swiggy.
-          </li>
-          <li>
-            On the side, I build full-stack apps and AI tools, including{" "}
-            <a href="#projects">Resume LSP</a>, a language server for résumés
-            written in Go.
-          </li>
+      <main className="sr-only">
+        <h1>{siteConfig.creator}</h1>
+        {readme
+          .filter(([kind]) => kind === "p" || kind === "li")
+          .map(([, text]) => (
+            <p key={text}>{text.replace(/^- /, "")}</p>
+          ))}
+        <h2>Projects</h2>
+        <ul>
+          {projects.map(({ name, description, href }) => (
+            <li key={name}>
+              <a href={href}>{name}</a> — {description}
+            </li>
+          ))}
         </ul>
-      </Section>
-      <BlogsSection />
-      <SkillsSection />
-      <WorkExperienceSection />
-      <ProjectsSection />
-    </main>
+        <h2>Writing</h2>
+        <ul>
+          {posts.map(({ title, url }) => (
+            <li key={url}>
+              <a href={url}>{title}</a>
+            </li>
+          ))}
+        </ul>
+      </main>
+      <MuxProvider posts={posts} counts={counts}>
+        <Mux />
+      </MuxProvider>
+    </>
   );
 }

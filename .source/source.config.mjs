@@ -22,7 +22,9 @@ var docs = defineDocs({
 var source_config_default = defineConfig({
   lastModifiedTime: "git",
   mdxOptions: {
-    // MDX options
+    rehypeCodeOptions: {
+      themes: { light: "tokyo-night", dark: "tokyo-night" }
+    }
   }
 });
 export {
