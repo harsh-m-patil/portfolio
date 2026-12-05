@@ -1,30 +1,25 @@
 import { BashShell } from "@wterm/just-bash";
 import { type Bash, defineCommand } from "just-bash";
-import {
-  projects,
-  readme,
-  readmeOutro,
-  skillGroups,
-  socials,
-  workExperience,
-} from "@/data/info";
-import { slug } from "@/lib/utils";
+import { projects, socials } from "@/data/info";
 import type { Post } from "./mux-context";
+import {
+  buildPortfolioFiles,
+  PORTFOLIO_HOME as HOME,
+  postSlug,
+} from "./portfolio-files";
 import {
   type CommandResult,
   getShellHost,
   onShellDispose,
   setPaneInfo,
 } from "./shell-host";
-import { wrap } from "./term/ansi";
+import { runAgent } from "./term/agent";
 import { glow, picker, tig } from "./term/browse";
-import { claude } from "./term/claude";
 import { fastfetch } from "./term/fastfetch";
 import { parseKeys } from "./term/keys";
 import { nvim } from "./term/nvim";
 import type { Program, ProgramFactory } from "./term/program";
 
-const HOME = "/home/harsh";
 const MAX_REPLAY = 512 * 1024;
 
 const c = {
@@ -48,129 +43,6 @@ const fail = (stderr: string, exitCode = 1): CommandResult => ({
   stderr,
   exitCode,
 });
-
-const postSlug = (post: Post) => post.url.split("/").pop() ?? slug(post.title);
-
-const README_WIDTH = 64;
-
-/** README.md: the whole portfolio as one document. */
-function buildReadme() {
-  const item = (head: string, ...body: string[]) => [
-    `- ${head}`,
-    ...body.flatMap((text) =>
-      wrap(text, README_WIDTH - 2).map((line) => `  ${line}`),
-    ),
-  ];
-  const section = (title: string, body: string[]) => [
-    "",
-    `## ${title}`,
-    ...body,
-  ];
-  return [
-    ...readme.map(([, text]) => text),
-    ...section(
-      "work",
-      workExperience.flatMap(({ company, roles }) =>
-        roles.flatMap((role) =>
-          item(`${role.title} @ ${company}`, role.period, role.highlight),
-        ),
-      ),
-    ),
-    ...section(
-      "stack",
-      skillGroups.map(
-        ({ label, skills }) =>
-          `- ${label.toLowerCase()}: ${skills.map((s) => s.name).join(", ")}`,
-      ),
-    ),
-    "",
-    ...readmeOutro.map(([, text]) => text),
-  ].join("\n");
-}
-
-const TMUX_CONF = `# ~/.tmux.conf
-set -g prefix C-b
-set -g base-index 1
-setw -g pane-base-index 1
-set -g mouse on
-set -g status-position bottom
-set -g renumber-windows on
-
-bind % split-window -h
-bind '"' split-window -v
-bind -r M-Up resize-pane -U 5
-bind -r M-Down resize-pane -D 5
-bind -r M-Left resize-pane -L 5
-bind -r M-Right resize-pane -R 5
-`;
-
-const BASHRC = `# ~/.bashrc
-export EDITOR=nvim
-alias ll='ls -la'
-alias vim=nvim
-# try: nvim README.md · claude · fastfetch · repos · tig · glow stack.md
-`;
-
-function buildFiles(posts: Post[]): Record<string, string> {
-  const files: Record<string, string> = {
-    [`${HOME}/README.md`]: `${buildReadme()}\n`,
-    [`${HOME}/.tmux.conf`]: TMUX_CONF,
-    [`${HOME}/.bashrc`]: BASHRC,
-    [`${HOME}/contact.txt`]: `${socials
-      .map(({ name, href }) => `${name.toLowerCase().padEnd(10)}${href}`)
-      .join("\n")}\n`,
-    "/tmp/.keep": "",
-  };
-  files[`${HOME}/stack.md`] = [
-    "# stack",
-    ...skillGroups.flatMap(({ label, skills }) => [
-      "",
-      `## ${label.toLowerCase()}`,
-      skills.map(({ name }) => name).join(" · "),
-    ]),
-    "",
-  ].join("\n");
-  for (const project of projects) {
-    files[`${HOME}/projects/${project.repo}/README.md`] = [
-      `# ${project.name}`,
-      "",
-      project.description,
-      "",
-      `- live    ${project.href}`,
-      `- source  ${project.github}`,
-      "",
-      `<!-- run \`open projects/${project.repo}\` to visit it -->`,
-      "",
-    ].join("\n");
-  }
-  for (const { company, location, roles } of workExperience) {
-    for (const role of roles) {
-      files[`${HOME}/work/${slug(company)}/${slug(role.title)}.md`] = [
-        `# ${role.title} @ ${company}`,
-        "",
-        `${role.period} · ${role.type} · ${location}`,
-        "",
-        role.highlight,
-        "",
-        ...role.contributions.map((point) => `- ${point}`),
-        "",
-      ].join("\n");
-    }
-  }
-  for (const post of posts) {
-    files[`${HOME}/writing/${postSlug(post)}.md`] = [
-      `# ${post.title}`,
-      "",
-      post.date ?? "",
-      "",
-      post.description ?? "",
-      "",
-      `<!-- run \`open writing/${postSlug(post)}.md\` to read it -->`,
-      "",
-    ].join("\n");
-  }
-  return files;
-}
 
 function resolvePath(cwd: string, target: string) {
   const parts = (target.startsWith("/") ? target : `${cwd}/${target}`)
@@ -204,7 +76,9 @@ const PROGRAMS: Record<string, ProgramFactory> = {
   nvim,
   vim: nvim,
   vi: nvim,
-  claude,
+  claude: (io) => runAgent(io, "claude"),
+  codex: (io) => runAgent(io, "codex"),
+  pi: (io) => runAgent(io, "pi"),
   fastfetch,
   neofetch: fastfetch,
   glow,
@@ -226,7 +100,7 @@ function greeting() {
   return [
     `${c.dim}Last login: ${when} on pts/0${c.reset}`,
     `Welcome to ${c.bold}harsh's portfolio${c.reset} — a real (sandboxed) bash, running in your browser.`,
-    `Try ${c.cyan}ls${c.reset}, ${c.cyan}nvim README.md${c.reset}, ${c.cyan}claude${c.reset}, ${c.cyan}fastfetch${c.reset}, ${c.cyan}repos${c.reset}, ${c.cyan}tig${c.reset}, ${c.cyan}open projects/betternews${c.reset},`,
+    `Try ${c.cyan}ls${c.reset}, ${c.cyan}nvim README.md${c.reset}, ${c.cyan}claude${c.reset}, ${c.cyan}codex${c.reset}, ${c.cyan}pi${c.reset}, ${c.cyan}fastfetch${c.reset}, ${c.cyan}repos${c.reset}, ${c.cyan}tig${c.reset}, ${c.cyan}open projects/betternews${c.reset},`,
     `or drive the multiplexer: ${c.cyan}tmux split-window -h${c.reset}, ${c.cyan}tmux select-layout tiled${c.reset}. ${c.gray}exit or ctrl-d closes the pane.${c.reset}`,
     "",
   ];
@@ -242,7 +116,7 @@ export function getSession(id: string, startup: string | null): Session {
 
   const posts = getShellHost()?.posts ?? [];
   const shell = new BashShell({
-    files: buildFiles(posts),
+    files: buildPortfolioFiles(posts),
     env: { HOME, USER: "harsh", SHELL: "/bin/bash", TERM: "xterm-256color" },
     cwd: HOME,
     greeting: startup ? [] : greeting(),

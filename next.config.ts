@@ -4,6 +4,7 @@ import { createMDX } from "fumadocs-mdx/next";
 const config = {
   reactStrictMode: true,
   transpilePackages: ["@wterm/dom", "@wterm/react"],
+  serverExternalPackages: ["just-bash"],
   experimental: {
     optimizePackageImports: [
       "lucide-react",

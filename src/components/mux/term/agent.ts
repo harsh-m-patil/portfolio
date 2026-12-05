@@ -1,33 +1,50 @@
+import { socials, windows } from "@/data/info";
 import {
-  projects,
-  skillGroups,
-  socials,
-  windows,
-  workExperience,
-} from "@/data/info";
-import { offlineTransport } from "../agent-transport";
+  AGENT_NAMES,
+  type AgentTurn,
+  MAX_TURN_LENGTH,
+  MAX_TURNS,
+  type PortfolioAgent,
+} from "@/lib/portfolio-chat";
+import { AgentError, streamAgent } from "../agent-transport";
+import { PORTFOLIO_HOME } from "../portfolio-files";
 import { getShellHost } from "../shell-host";
 import {
   BOLD,
+  bg,
   box,
   CURSOR_BAR,
   CURSOR_SHOW,
   fg,
+  fit,
   link,
   moveTo,
   paint,
+  sgr,
+  width,
   wrap,
 } from "./ansi";
 import type { Key } from "./keys";
-import { fullscreen, type ProgramFactory } from "./program";
+import { renderMarkdown, terminalText } from "./markdown";
+import { fullscreen, type Program, type ProgramIO } from "./program";
+
+type AssistantEntry = {
+  kind: "assistant";
+  text: string;
+  interrupted?: boolean;
+};
 
 type Entry =
   | { kind: "user"; text: string }
-  | { kind: "assistant"; text: string; interrupted?: boolean }
-  | { kind: "tool"; call: string; output: string[] }
+  | AssistantEntry
+  | { kind: "contact" }
   | { kind: "system"; text: string };
 
-type Reply = { tool?: { call: string; output: string[] }; text: string };
+const APPEARANCE = {
+  claude: { mark: "✻", color: fg.orange },
+  codex: { mark: ">_", color: fg.gray },
+  pi: { mark: "π", color: fg.magenta },
+} satisfies Record<PortfolioAgent, { mark: string; color: number }>;
 
 const SPINNER = ["✢", "✳", "✶", "✻", "✽", "✻", "✶", "✳"];
 
@@ -40,70 +57,10 @@ const contactLines = () =>
       `${name.toLowerCase().padEnd(10)}${link(href, bare(href))}`,
   );
 
-function answer(question: string): Reply | null {
-  const q = question.toLowerCase();
-  if (/contact|email|reach|hire|online|github|linkedin|twitter|\bx\b/.test(q)) {
-    return {
-      tool: { call: "Bash(cat contact.txt)", output: contactLines() },
-      text: "Email is the fastest way to reach Harsh. He's also on GitHub, LinkedIn and X — links above (ctrl-click to open).",
-    };
-  }
-  if (/project|built|build|repo|side|made/.test(q)) {
-    return {
-      tool: {
-        call: "Bash(ls projects)",
-        output: projects.map(({ repo }) => repo),
-      },
-      text: `${projects
-        .map(({ name, description }) => `• ${name} — ${description}`)
-        .join("\n")}\n\nREADME.md has links, or run "repos" in a shell.`,
-    };
-  }
-  if (/work|job|swiggy|experience|intern|career|talnex|role/.test(q)) {
-    const roles = workExperience.flatMap(({ company, roles }) =>
-      roles.map(
-        (r) => `• ${r.title} @ ${company} (${r.period}) — ${r.highlight}`,
-      ),
-    );
-    return {
-      tool: { call: "Read(work/)", output: [`Read ${roles.length} files`] },
-      text: `${roles.join("\n")}\n\nREADME.md has the details.`,
-    };
-  }
-  if (/stack|skill|tech|language|tool|use/.test(q)) {
-    return {
-      tool: {
-        call: "Read(stack.md)",
-        output: [`Read ${skillGroups.length} sections`],
-      },
-      text: skillGroups
-        .map(
-          ({ label, skills }) =>
-            `• ${label}: ${skills.map((s) => s.name).join(", ")}`,
-        )
-        .join("\n"),
-    };
-  }
-  if (/writ|blog|post|article/.test(q)) {
-    const posts = getShellHost()?.posts ?? [];
-    return {
-      tool: {
-        call: "Bash(ls -t writing)",
-        output: posts.map((p) => p.title).slice(0, 6),
-      },
-      text: posts.length
-        ? `Latest: "${posts[0].title}". README.md lists everything, or run \`open writing/<post>.md\` in a shell.`
-        : "Nothing published yet.",
-    };
-  }
-  return null;
-}
-
 const COMMANDS: { name: string; description: string }[] = [
   { name: "help", description: "Show help and available commands" },
   { name: "clear", description: "Clear conversation history" },
   { name: "contact", description: "How to reach Harsh" },
-  { name: "model", description: "Show the current model" },
   ...windows.map(({ label, command }) => ({
     name: label,
     description: `Switch to the ${label} window (${command})`,
@@ -111,11 +68,19 @@ const COMMANDS: { name: string; description: string }[] = [
   { name: "exit", description: "Exit the REPL" },
 ];
 
-export const claude: ProgramFactory = (io) => {
-  const entries: Entry[] = [
-    { kind: "user", text: "where can I find harsh online?" },
-    { kind: "tool", call: "Bash(cat contact.txt)", output: contactLines() },
-  ];
+export function runAgent(io: ProgramIO, agent: PortfolioAgent): Program {
+  const { mark, color } = APPEARANCE[agent];
+  const codex = agent === "codex";
+  const directory = io.cwd.replace(
+    new RegExp(`^${PORTFOLIO_HOME}(?=/|$)`),
+    "~",
+  );
+  const entries: Entry[] = [];
+  const conversation: AgentTurn[] = [];
+  const rendered = new WeakMap<
+    AssistantEntry,
+    { text: string; width: number; lines: string[] }
+  >();
   let draft = "";
   let caret = 0;
   let busy: AbortController | null = null;
@@ -124,6 +89,7 @@ export const claude: ProgramFactory = (io) => {
   let highlighted = 0;
   let notice = "";
   let lastCtrlC = 0;
+  let codexCursor = "";
   const history: string[] = [];
   let historyIndex = -1;
 
@@ -142,40 +108,55 @@ export const claude: ProgramFactory = (io) => {
     const w = Math.max(cols - 4, 10);
     switch (entry.kind) {
       case "user":
-        return wrap(entry.text, w).map((l, i) =>
-          paint(`${i ? "  " : "> "}${l}`, fg.gray),
+        return wrap(entry.text, w).map((line, i) =>
+          codex
+            ? ` ${paint(fit(`${i ? "  " : "› "}${line}`, Math.max(1, cols - 2)), bg.highlight)}`
+            : paint(`${i ? "  " : "> "}${line}`, fg.gray),
         );
-      case "tool":
-        return [
-          `${paint("⏺", fg.green)} ${paint(entry.call.replace(/\(.*/, ""), BOLD)}${entry.call.slice(entry.call.indexOf("("))}`,
-          ...entry.output.map(
-            (l, i) => `${paint(i ? "     " : "  ⎿  ", fg.gray)}${l}`,
-          ),
-        ];
+      case "contact":
+        return [paint("  Contact Harsh", fg.green), ...contactLines()];
       case "assistant": {
-        const out = entry.text
-          ? wrap(entry.text, w).map((l, i) => `${i ? "  " : "⏺ "}${l}`)
-          : [];
+        let cached = rendered.get(entry);
+        if (cached?.text !== entry.text || cached.width !== w) {
+          let lines: string[];
+          try {
+            lines = renderMarkdown(entry.text, w, window.location.href);
+          } catch {
+            lines = wrap(terminalText(entry.text), w);
+          }
+          cached = { text: entry.text, width: w, lines };
+          rendered.set(entry, cached);
+        }
+        const out = cached.lines.map(
+          (line, i) => `${i ? "  " : codex ? "• " : "⏺ "}${line}`,
+        );
         if (entry.interrupted)
           out.push(paint("  ⎿  Interrupted by user", fg.red));
         return out;
       }
       case "system":
-        return wrap(entry.text, w).map((l) => paint(`  ⎿  ${l}`, fg.gray));
+        return wrap(terminalText(entry.text), w).map((l) =>
+          paint(`  ⎿  ${l}`, fg.gray),
+        );
     }
   }
 
   function render(cols: number, rows: number) {
     const menu = suggestions();
     const welcome = box(
-      [
-        `${paint("✻", fg.orange)} Welcome to ${paint("Claude Code", BOLD)} ${paint("· harsh's copy", fg.gray)}`,
-        "",
-        paint("  /help for help · ask anything about Harsh", fg.gray),
-        paint("  cwd: ~/portfolio", fg.gray),
-      ],
-      Math.min(cols, 60),
-      fg.orange,
+      codex
+        ? [
+            paint(`${mark} Codex`, BOLD),
+            "",
+            `${paint("directory", fg.gray)}  ${directory}`,
+          ]
+        : [
+            `${paint(mark, color)} ${paint(AGENT_NAMES[agent], BOLD)}`,
+            "",
+            paint("  Ask about Harsh · /help for commands", fg.gray),
+          ],
+      Math.min(cols, codex ? Math.max(32, width(directory) + 15) : 60),
+      color,
     );
     const log = [...welcome, ""];
     for (const entry of entries) {
@@ -183,24 +164,20 @@ export const claude: ProgramFactory = (io) => {
       if (lines.length) log.push(...lines, "");
     }
     if (busy) {
+      const last = entries.at(-1);
+      const status =
+        last?.kind === "assistant" && last.text ? "Replying…" : "Thinking…";
       log.push(
-        `${paint(`${SPINNER[frameIndex % SPINNER.length]} Thinking…`, fg.orange)} ${paint("(esc to interrupt)", fg.gray)}`,
+        paint(
+          codex
+            ? "• Working"
+            : `${SPINNER[frameIndex % SPINNER.length]} ${status}`,
+          color,
+        ),
         "",
       );
     }
 
-    const input = wrap(draft || "", Math.max(cols - 6, 1));
-    const placeholder = draft
-      ? null
-      : paint('Try "what is harsh building at swiggy?"', fg.gray);
-    const promptBox = box(
-      input.map(
-        (l, i) =>
-          `${i ? "  " : paint("> ", BOLD)}${i === 0 && placeholder ? placeholder : l}`,
-      ),
-      cols,
-      fg.gray,
-    );
     const below = menu.length
       ? menu
           .slice(0, 6)
@@ -212,17 +189,114 @@ export const claude: ProgramFactory = (io) => {
       : [
           notice
             ? paint(`  ${notice}`, fg.gray)
-            : `${paint(busy ? "  esc to interrupt" : "  ? for shortcuts · /exit to quit", fg.gray)}${" ".repeat(Math.max(1, cols - 38 - 20))}${paint("● offline preview", fg.orange)}`,
+            : paint(
+                busy
+                  ? "  esc to interrupt"
+                  : codex
+                    ? `  ${directory} · ? for shortcuts`
+                    : "  ? for shortcuts · /exit to quit",
+                fg.gray,
+              ),
         ];
+    if (codex) return renderCodex(log, below, cols, rows);
+
+    const input = wrap(draft, Math.max(cols - 6, 1));
+    const placeholder = paint(
+      'Try "what is harsh building at swiggy?"',
+      fg.gray,
+    );
+    const promptBox = box(
+      input.map(
+        (line, i) =>
+          `${i ? "  " : paint("> ", BOLD)}${draft ? line : placeholder}`,
+      ),
+      cols,
+      fg.gray,
+    );
     const room = Math.max(rows - promptBox.length - below.length, 1);
-    scrollBack = Math.min(scrollBack, Math.max(0, log.length - room));
-    const end = log.length - scrollBack;
-    const visible = log.slice(Math.max(0, end - room), end);
+    const visible = visibleLog(log, room);
     while (visible.length < room) visible.push("");
     return [...visible, ...promptBox, ...below];
   }
 
+  function visibleLog(log: string[], room: number) {
+    scrollBack = Math.min(scrollBack, Math.max(0, log.length - room));
+    const end = log.length - scrollBack;
+    return log.slice(Math.max(0, end - room), end);
+  }
+
+  function renderCodex(
+    log: string[],
+    below: string[],
+    cols: number,
+    rows: number,
+  ) {
+    const textWidth = Math.max(2, cols - 5);
+    const lines = [""];
+    let cells = 0;
+    let offset = 0;
+    let cursorLine = 0;
+    let cursorCell = 0;
+
+    for (const char of draft) {
+      if (char !== "\n" && cells + width(char) > textWidth) {
+        lines.push("");
+        cells = 0;
+      }
+      if (offset === caret) {
+        cursorLine = lines.length - 1;
+        cursorCell = cells;
+      }
+      if (char === "\n") {
+        lines.push("");
+        cells = 0;
+      } else {
+        lines[lines.length - 1] += char;
+        cells += width(char);
+      }
+      offset += char.length;
+    }
+    if (caret >= draft.length) {
+      if (cells === textWidth) {
+        lines.push("");
+        cells = 0;
+      }
+      cursorLine = lines.length - 1;
+      cursorCell = cells;
+    }
+
+    const footer = below.slice(0, Math.max(0, rows - 2));
+    const availableInputRows = Math.max(1, rows - footer.length - 1);
+    const padding = availableInputRows >= 5 ? 1 : 0;
+    const maxInputRows = availableInputRows - 2 * padding;
+    const inputTop = Math.max(0, cursorLine - maxInputRows + 1);
+    const composer = lines
+      .slice(inputTop, inputTop + maxInputRows)
+      .map((line, i) => {
+        const prefix = i + inputTop === 0 ? `${sgr(BOLD)}›${sgr(22)} ` : "  ";
+        const input = draft
+          ? fit(line, textWidth)
+          : `${sgr(fg.gray)}${fit("Ask about Harsh’s work", textWidth)}`;
+        return ` ${paint(`${prefix}${input} `, bg.highlight)}`;
+      });
+    if (padding) {
+      const blank = ` ${paint(" ".repeat(textWidth + 3), bg.highlight)}`;
+      composer.unshift(blank);
+      composer.push(blank);
+    }
+    const visible = visibleLog(
+      log,
+      Math.max(0, rows - composer.length - footer.length),
+    );
+    codexCursor = moveTo(
+      visible.length + cursorLine - inputTop + padding + 1,
+      Math.min(cols, cursorCell + 4),
+    );
+    return [...visible, ...composer, ...footer];
+  }
+
   function cursor(cols: number, rows: number) {
+    if (codex) return `${codexCursor}${CURSOR_SHOW}${CURSOR_BAR}`;
     const menuRows = suggestions().length
       ? Math.min(suggestions().length, 6)
       : 1;
@@ -241,44 +315,40 @@ export const claude: ProgramFactory = (io) => {
     screen.leave();
   }
 
-  async function stream(reply: Reply | null, signal: AbortSignal) {
-    const wait = (ms: number) =>
-      new Promise<void>((resolve, reject) => {
-        const t = setTimeout(resolve, ms);
-        signal.addEventListener(
-          "abort",
-          () => {
-            clearTimeout(t);
-            reject(signal.reason);
-          },
-          { once: true },
-        );
-      });
-    await wait(600);
-    if (reply?.tool) {
-      entries.push({ kind: "tool", ...reply.tool });
-      await wait(350);
-    }
-    const message: Entry & { kind: "assistant" } = {
+  async function reply(prompt: string, controller: AbortController) {
+    const user: AgentTurn = { role: "user", text: prompt };
+    const turns = conversation.slice(-(MAX_TURNS - 1)).concat(user);
+    const message: AssistantEntry = {
       kind: "assistant",
       text: "",
     };
     entries.push(message);
     try {
-      if (reply) {
-        for (const word of reply.text.split(/(?<=\s)/)) {
-          await wait(22);
-          message.text += word;
-          screen.paint();
-        }
-      } else {
-        for await (const chunk of offlineTransport([], signal)) {
-          message.text += chunk;
-          screen.paint();
-        }
+      for await (const chunk of streamAgent(turns, controller.signal, agent)) {
+        message.text += chunk;
       }
-    } catch {
-      message.interrupted = true;
+      controller.signal.throwIfAborted();
+      const text = message.text.trim().slice(0, MAX_TURN_LENGTH);
+      if (!text) throw new AgentError("No reply received. Try again.");
+      conversation.splice(0, conversation.length, ...turns, {
+        role: "assistant",
+        text,
+      });
+    } catch (error) {
+      if (controller.signal.aborted) {
+        message.interrupted = true;
+      } else {
+        entries.push({
+          kind: "system",
+          text:
+            error instanceof AgentError
+              ? error.message
+              : "Could not finish the reply. Try again.",
+        });
+      }
+    } finally {
+      busy = null;
+      screen.paint();
     }
   }
 
@@ -288,6 +358,7 @@ export const claude: ProgramFactory = (io) => {
     if (name === "exit" || name === "quit") return stop();
     if (name === "clear") {
       entries.length = 0;
+      conversation.length = 0;
       return;
     }
     entries.push({ kind: "user", text });
@@ -300,19 +371,11 @@ export const claude: ProgramFactory = (io) => {
           ),
           "",
           "esc interrupts · ctrl-c twice or ctrl-d exits · scroll with the wheel",
+          "Run claude, codex, or pi from the shell.",
         ].join("\n"),
       });
     } else if (name === "contact") {
-      entries.push({
-        kind: "tool",
-        call: "Bash(cat contact.txt)",
-        output: contactLines(),
-      });
-    } else if (name === "model") {
-      entries.push({
-        kind: "system",
-        text: "model: none · offline preview, credentials not configured yet",
-      });
+      entries.push({ kind: "contact" });
     } else if (windows.some(({ label }) => label === name)) {
       entries.push({
         kind: "system",
@@ -329,6 +392,10 @@ export const claude: ProgramFactory = (io) => {
 
   function submit() {
     const text = draft.trim();
+    if (!text.startsWith("/") && text.length > MAX_TURN_LENGTH) {
+      notice = `Keep prompts to ${MAX_TURN_LENGTH} characters.`;
+      return;
+    }
     draft = "";
     caret = 0;
     scrollBack = 0;
@@ -339,16 +406,7 @@ export const claude: ProgramFactory = (io) => {
     entries.push({ kind: "user", text });
     const controller = new AbortController();
     busy = controller;
-    void stream(answer(text), controller.signal)
-      .catch(() => {
-        const last = entries.at(-1);
-        if (last?.kind === "assistant") last.interrupted = true;
-        else entries.push({ kind: "assistant", text: "", interrupted: true });
-      })
-      .finally(() => {
-        if (busy === controller) busy = null;
-        screen.paint();
-      });
+    void reply(text, controller);
   }
 
   function key(k: Key) {
@@ -435,8 +493,9 @@ export const claude: ProgramFactory = (io) => {
           "/ for commands · esc to interrupt · ctrl-c ×2 to exit · wheel scrolls";
         return;
       }
-      draft = draft.slice(0, caret) + k.text + draft.slice(caret);
-      caret += k.text.length;
+      const text = terminalText(k.text);
+      draft = draft.slice(0, caret) + text + draft.slice(caret);
+      caret += text.length;
       highlighted = 0;
     }
   }
@@ -453,4 +512,4 @@ export const claude: ProgramFactory = (io) => {
       busy?.abort();
     },
   };
-};
+}

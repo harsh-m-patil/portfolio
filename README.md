@@ -32,6 +32,12 @@ pnpm dev
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
 
+## Portfolio assistant
+
+Set `OPENROUTER_API_KEY` in `.env` or your deployment environment. `OPENROUTER_MODEL` defaults to `openrouter/free`, which selects from available free models.
+
+Run `claude`, `codex`, or `pi` in the portfolio terminal. Press `i` to focus the default Claude pane. Each command starts its own chat with the same public portfolio tools. Prompts and recent replies go to OpenRouter along with public portfolio context. Press `Esc` to stop a reply or use `/clear` to start over.
+
 ## Project Structure
 
 ```

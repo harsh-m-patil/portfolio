@@ -81,7 +81,10 @@ export function fit(text: string, cols: number, pad = true) {
     used += w;
     index += char.length;
   }
-  if (index < text.length) out += RESET;
+  if (index < text.length) {
+    if (out.includes("\x1b]8;")) out += "\x1b]8;;\x1b\\";
+    out += RESET;
+  }
   return pad && used < cols ? out + " ".repeat(cols - used) : out;
 }
 

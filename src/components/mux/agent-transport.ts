@@ -1,34 +1,57 @@
-export type AgentTurn = { role: "user" | "assistant"; text: string };
+import { EventSourceParserStream } from "eventsource-parser/stream";
+import type { AgentTurn, PortfolioAgent } from "@/lib/portfolio-chat";
 
-/** Streams the assistant's reply to the conversation as text chunks. */
-export type AgentTransport = (
+export class AgentError extends Error {}
+
+const ENDPOINT = "/api/portfolio-chat";
+
+export async function* streamAgent(
   turns: AgentTurn[],
   signal: AbortSignal,
-) => AsyncIterable<string>;
-
-const OFFLINE_REPLY =
-  "I'm not connected to a model yet — Harsh is still wiring me up. " +
-  "Until then: README.md on the left has his work, projects and writing, " +
-  "or reach him at humpatil1@gmail.com.";
-
-function wait(ms: number, signal: AbortSignal) {
-  return new Promise<void>((resolve, reject) => {
-    const timer = setTimeout(resolve, ms);
-    signal.addEventListener(
-      "abort",
-      () => {
-        clearTimeout(timer);
-        reject(signal.reason);
-      },
-      { once: true },
-    );
+  agent: PortfolioAgent = "claude",
+): AsyncIterable<string> {
+  const response = await fetch(`${ENDPOINT}?agent=${agent}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(turns),
+    signal,
   });
-}
 
-export const offlineTransport: AgentTransport = async function* (_, signal) {
-  await wait(700, signal);
-  for (const word of OFFLINE_REPLY.split(/(?<= )/)) {
-    await wait(28, signal);
-    yield word;
+  if (!response.ok || !response.body) {
+    const data: { error?: unknown } | null = await response
+      .json()
+      .catch(() => null);
+    throw new AgentError(
+      typeof data?.error === "string"
+        ? data.error
+        : "Chat is unavailable. Try again.",
+    );
   }
-};
+
+  const events = response.body
+    .pipeThrough(new TextDecoderStream())
+    .pipeThrough(new EventSourceParserStream({ maxBufferSize: 64_000 }));
+  const reader = events.getReader();
+  try {
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) throw new AgentError("The reply ended early. Try again.");
+      if (value.data === "[DONE]") return;
+      const event: { type?: unknown; errorText?: unknown; delta?: unknown } =
+        JSON.parse(value.data);
+      if (event.type === "error" || event.type === "abort") {
+        throw new AgentError(
+          typeof event.errorText === "string"
+            ? event.errorText
+            : "The reply ended early. Try again.",
+        );
+      }
+      if (event.type === "text-delta" && typeof event.delta === "string") {
+        yield event.delta;
+      }
+    }
+  } finally {
+    await reader.cancel().catch(() => {});
+    reader.releaseLock();
+  }
+}
