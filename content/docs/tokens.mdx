@@ -6,15 +6,69 @@ imageUrl: "/blogs/tokens.png"
 
 import { Tokenizer } from "../components/tokenizer";
 
-Language models break text into smaller units called tokens. A token might
-be a whole word, part of a word, or even a space followed by a word.
+Language models do not read characters or words the way we do. They work on
+**tokens**: short chunks of text learned from training data. A token might be a
+whole word (`"hello"`), a piece of a word (`"ing"`), punctuation, or even
+leading whitespace.
 
-Token counts matter because they determine how much text fits in a model’s
-context window. Many providers also charge by the number of input and output tokens.
-
-<Callout type="warn">
-  This note is still in progress. Try changing the model below to see how
-  different tokenizers split the same text.
-</Callout>
+That matters for two practical reasons. Token counts decide how much text fits
+in a model’s **context window**, and most API bills are priced per input and
+output token.
 
 <Tokenizer />
+
+## Why tokenization exists
+
+Models operate on integers, not Unicode strings. A **tokenizer** maps text to a
+sequence of IDs from a fixed vocabulary (often tens of thousands of entries).
+
+Training picks a vocabulary that balances:
+
+- **Coverage** — common words stay whole so sequences stay short.
+- **Efficiency** — rare words split into subword pieces instead of wasting slots on every spelling.
+- **Robustness** — the same tokenizer can handle typos, code, and mixed languages without a separate dictionary per domain.
+
+The interactive demo above uses the same byte-pair style tables bundled with
+`js-tiktoken`. Change the model preset to see how vocabulary size and merge
+rules change the splits.
+
+## Same sentence, different counts
+
+There is no single “token count” for a string. Each model family ships its own
+tokenizer, so identical text can encode to different lengths.
+
+<Callout title="Try this in the demo">
+  Paste a multi-line code snippet, an emoji-heavy sentence, and a long number.
+  Compare **gpt-4o** with **gpt-2**. You will see newer vocabularies keep
+  frequent tokens shorter while older ones chop text more aggressively.
+</Callout>
+
+Rough patterns to expect:
+
+- **English prose** usually lands near one token per four characters, but names and jargon break the average.
+- **Code** grows quickly: indentation, symbols, and camelCase often become many small tokens.
+- **Whitespace** is not free. A leading space before a word is frequently its own token.
+- **Unicode** can explode token count when characters are rare in training data.
+
+## Context windows and billing
+
+Providers advertise limits such as “128k context”. That limit is in **tokens**,
+not characters. A prompt that looks small in your editor can still truncate if
+every code block tokenizes densely.
+
+Billing lines work the same way: input tokens for your messages and tools,
+output tokens for the completion. Tool definitions and JSON schemas in the
+system prompt also consume input tokens, even when the model never mentions them
+in its reply.
+
+When you budget a feature, measure with the tokenizer your production model
+actually uses. Guessing from word count will drift, especially for logs, stack
+traces, and multilingual text.
+
+## Summary
+
+In this post, we:
+
+- Saw how text maps to token IDs and why subword splits exist
+- Used the demo to compare encodings across model presets
+- Connected token counts to context limits and API pricing

@@ -14,9 +14,5 @@ export function periodAt(hour: number) {
   return periods.filter(([start]) => start <= hour).at(-1)?.[1] ?? "night";
 }
 
-// Apply the same schedule before paint, including on statically generated pages.
-export const initialPalette = `(() => {
-  const hour = Number(new Intl.DateTimeFormat("en-GB", {timeZone:"${timeZone}", hour:"2-digit", hourCycle:"h23"}).format(new Date()));
-  const root = document.documentElement;
-  root.dataset.period = ${JSON.stringify(Array.from({ length: 24 }, (_, hour) => periodAt(hour)))}[hour];
-})()`;
+// Default to a light palette on first paint; time sync happens in ThemeSwitch.
+export const initialPalette = `document.documentElement.dataset.period="morning"`;

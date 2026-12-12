@@ -2,7 +2,6 @@
 title: About Agent Harnesses
 description: What happens between a prompt and a tool call in coding agents like Claude Code and Codex.
 imageUrl: "/blogs/agents.png"
-date:
 ---
 
 ## Overview
@@ -89,4 +88,75 @@ So every tool call creates a loop:
 
 That’s the core architecture behind nearly every modern AI coding tool.
 
+---
 
+## What the harness controls
+
+### Tool surface
+
+The harness decides which tools exist (`read_file`, `grep`, `apply_patch`,
+browser, MCP servers, and so on) and how they are described to the model.
+Small wording changes in a tool schema can steer the model toward safer call
+patterns or toward spammy retries.
+
+<Callout title="Same model, different tools">
+  Drop a strong model into a harness with no shell access and it becomes a
+  chatbot. Give it file search, an editor, and test runners and it feels like a
+  teammate. The gap is mostly harness design.
+</Callout>
+
+### Permissions and sandboxing
+
+Before a command runs, the harness checks policy: allow lists, path rules,
+network access, and user approval prompts. Claude Code, Cursor, Codex, and
+OpenCode each make different tradeoffs between speed and safety.
+
+A strict harness interrupts often but leaks fewer secrets. A permissive harness
+moves faster but needs better defaults for destructive commands.
+
+### Context management
+
+Long tasks blow past any context window. Harnesses summarize older messages,
+trim tool output, attach retrieval results, or swap in project-specific
+instructions. Two agents with the same model can feel wildly different if one
+compacts history aggressively and the other dumps entire files into every turn.
+
+### System prompt and runtime hints
+
+The harness wraps your request with project rules, output formats, and
+reminders (“run tests”, “prefer minimal diffs”). That invisible preamble is
+often larger than the user message and strongly shapes behavior.
+
+---
+
+## Why harness quality matters
+
+Benchmarks that only swap model weights miss most of what developers feel day to
+day: Does the agent read the right file on the first try? Does it recover from a
+failed test? Does it ask before deleting data?
+
+Those outcomes depend on loops the harness owns: retries, error formatting,
+parallel tool calls, and when to stop. Two products advertising the “same” base
+model can diverge because one ships better tool descriptions and tighter edit
+tools.
+
+When you evaluate an agent for real work, compare full stacks:
+
+1. Run the same task in two products with similar models.
+2. Watch **which tools** get called, not only the final diff.
+3. Note where human approvals appear and whether failures are explained clearly.
+4. Check how each product handles a repo that exceeds the context window.
+
+---
+
+## Summary
+
+In this post, we:
+
+- Separated what the **model** generates from what the **harness** executes
+- Walked through the tool-calling loop step by step
+- Listed harness levers: tools, permissions, context, and system prompts
+- Saw why agent comparisons are really harness comparisons
+
+The model predicts text. The harness turns those predictions into actions on
+your machine—and that glue is where most of the product differentiation lives.

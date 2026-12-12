@@ -9,10 +9,32 @@ const clock = new Intl.DateTimeFormat("en-GB", {
   hourCycle: "h23",
 });
 
+const followTimeKey = "follow-kolhapur-time";
+
+function readFollowTime() {
+  try {
+    return localStorage.getItem(followTimeKey) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function writeFollowTime(follow: boolean) {
+  try {
+    if (follow) localStorage.setItem(followTimeKey, "1");
+    else localStorage.removeItem(followTimeKey);
+  } catch {}
+}
+
 export function ThemeSwitch() {
   const [period, setPeriod] = useState<ReturnType<typeof periodAt>>("morning");
-  const [override, setOverride] = useState(false);
+  const [followTime, setFollowTime] = useState(readFollowTime);
   useEffect(() => {
+    if (!followTime) {
+      document.documentElement.dataset.period =
+        period === "night" ? "night" : "morning";
+      return;
+    }
     let timer: ReturnType<typeof setTimeout>;
     let previous: ReturnType<typeof periodAt> | undefined;
     function sync() {
@@ -24,7 +46,6 @@ export function ThemeSwitch() {
         previous = next;
         dataset.period = next;
         setPeriod(next);
-        setOverride(false);
       }
       timer = setTimeout(sync, 60000 - (now.getTime() % 60000));
     }
@@ -34,27 +55,39 @@ export function ThemeSwitch() {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, []);
-  const label = override
-    ? "Follow Kolhapur time"
+  }, [followTime, period]);
+  const label = followTime
+    ? period === "night"
+      ? "Preview daylight"
+      : "Preview night"
     : period === "night"
       ? "Preview daylight"
       : "Preview night";
   function toggle() {
-    document.documentElement.dataset.period = override
-      ? period
-      : period === "night"
-        ? "morning"
-        : "night";
-    setOverride(!override);
+    if (followTime) {
+      const preview = period === "night" ? "morning" : "night";
+      document.documentElement.dataset.period = preview;
+      writeFollowTime(false);
+      setFollowTime(false);
+      setPeriod(preview);
+      return;
+    }
+    const next = period === "night" ? "morning" : "night";
+    document.documentElement.dataset.period = next;
+    setPeriod(next);
+  }
+  function followKolhapurTime() {
+    writeFollowTime(true);
+    setFollowTime(true);
   }
   return (
     <button
       className="theme"
       type="button"
       aria-label={label}
-      title={label}
+      title={`${label}. Double-click to follow Kolhapur time.`}
       onClick={toggle}
+      onDoubleClick={followKolhapurTime}
     >
       <svg width="22" height="22" viewBox="0 0 16 16" aria-hidden="true">
         <path
