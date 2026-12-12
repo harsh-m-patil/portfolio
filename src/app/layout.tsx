@@ -1,90 +1,71 @@
+import "@fontsource/instrument-serif/latin-400-italic.css";
 import { Analytics } from "@vercel/analytics/next";
+import { GeistMono } from "geist/font/mono";
+import { GeistSans } from "geist/font/sans";
 import type { Metadata } from "next";
-import { Geist_Mono } from "next/font/google";
+import Image from "next/image";
+import Link from "next/link";
+import { initialPalette } from "@/components/daylight";
+import { Sky, Skyline } from "@/components/landscape";
+import { ThemeSwitch } from "@/components/theme";
+import { name, site, socials } from "@/data/profile";
 import "./globals.css";
-import { ThemeProvider } from "next-themes";
-import { siteConfig } from "@/lib/seo";
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
-  title: {
-    default: siteConfig.name,
-    template: `%s | ${siteConfig.shortName}`,
-  },
-  description: siteConfig.description,
-  applicationName: siteConfig.shortName,
-  keywords: siteConfig.keywords,
-  authors: [{ name: siteConfig.creator, url: siteConfig.url }],
-  creator: siteConfig.creator,
-  publisher: siteConfig.creator,
-  alternates: {
-    canonical: "/",
-  },
-  category: "technology",
-  icons: {
-    icon: "/favicon.ico",
-    shortcut: "/favicon.ico",
-  },
-  openGraph: {
-    title: siteConfig.name,
-    description: siteConfig.description,
-    url: siteConfig.url,
-    siteName: siteConfig.shortName,
-    locale: siteConfig.locale,
-    type: "website",
-    images: [
-      {
-        url: siteConfig.defaultOgImage,
-        width: 1200,
-        height: 630,
-        alt: siteConfig.defaultOgImageAlt,
-      },
-    ],
-  },
-  twitter: {
-    card: "summary_large_image",
-    title: siteConfig.name,
-    description: siteConfig.description,
-    creator: siteConfig.twitterHandle,
-    site: siteConfig.twitterHandle,
-    images: [siteConfig.defaultOgImage],
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-      "max-video-preview": -1,
-    },
-  },
+  metadataBase: new URL(site),
+  title: { default: `${name} — Software Engineer`, template: `%s | ${name}` },
+  description:
+    "Software engineer from Kolhapur district, India. Projects, experience, and writing about developer tools and AI.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={geistMono.variable} suppressHydrationWarning>
-      <body id="top" className="font-mono antialiased">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="dark"
-          forcedTheme="dark"
-          enableSystem={false}
-          disableTransitionOnChange
-        >
-          {children}
-        </ThemeProvider>
-        <Analytics />
+    <html
+      lang="en"
+      suppressHydrationWarning
+      className={`${GeistSans.variable} ${GeistMono.variable}`}
+    >
+      <head>
+        <script>{initialPalette}</script>
+      </head>
+      <body>
+        <Sky />
+        <header>
+          <nav>
+            <Link className="brand" href="/" aria-label={`${name} home`}>
+              <Image
+                src="/icon.svg"
+                width={37}
+                height={27}
+                alt=""
+                unoptimized
+              />
+              <span>{name}</span>
+            </Link>
+            <div className="links">
+              <Link href="/#projects">Projects</Link>
+              <Link href="/#experience">Experience</Link>
+              <Link href="/blogs">Writing</Link>
+            </div>
+            <ThemeSwitch />
+          </nav>
+        </header>
+        <main>{children}</main>
+        <footer>
+          <span>
+            © {new Date().getFullYear()} {name}
+          </span>
+          <div>
+            {socials.map((s) => (
+              <a key={s.name} href={s.href}>
+                {s.name}
+              </a>
+            ))}
+          </div>
+        </footer>
+        <Skyline />
+
+        {process.env.VERCEL && <Analytics />}
       </body>
     </html>
   );

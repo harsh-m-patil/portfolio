@@ -2,28 +2,19 @@
 import {
   defineConfig,
   defineDocs,
-  frontmatterSchema,
-  metaSchema
+  frontmatterSchema
 } from "fumadocs-mdx/config";
 import { z } from "zod";
 var docs = defineDocs({
   docs: {
-    schema: frontmatterSchema.extend({
-      imageUrl: z.string().optional()
-    }),
-    postprocess: {
-      includeProcessedMarkdown: true
-    }
-  },
-  meta: {
-    schema: metaSchema
+    schema: frontmatterSchema.extend({ imageUrl: z.string().optional() })
   }
 });
 var source_config_default = defineConfig({
   lastModifiedTime: "git",
   mdxOptions: {
     rehypeCodeOptions: {
-      themes: { light: "tokyo-night", dark: "tokyo-night" }
+      themes: { light: "github-dark", dark: "github-dark" }
     }
   }
 });
