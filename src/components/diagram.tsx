@@ -11,9 +11,10 @@ export function Diagram({ pattern }: { pattern: "orbit" | "wave" | "fan" }) {
       aria-hidden="true"
     >
       {pattern === "orbit"
-        ? angles(13, 9).map((angle) => (
+        ? angles(13, 9).map((angle, i) => (
             <ellipse
               key={angle}
+              style={{ animationDelay: `${i * 18}ms` }}
               cx={54 + (angle * 2) / 3}
               cy={42}
               rx="27"
@@ -22,16 +23,18 @@ export function Diagram({ pattern }: { pattern: "orbit" | "wave" | "fan" }) {
             />
           ))
         : pattern === "wave"
-          ? angles(10, 4).map((angle) => (
+          ? angles(10, 4).map((angle, i) => (
               <path
                 key={angle}
+                style={{ animationDelay: `${i * 18}ms` }}
                 d="M10 60C60 -28 120 132 170 22"
                 transform={`rotate(${angle - 18} 90 42)`}
               />
             ))
-          : angles(12, 8).map((angle) => (
+          : angles(12, 8).map((angle, i) => (
               <rect
                 key={angle}
+                style={{ animationDelay: `${i * 18}ms` }}
                 x="64"
                 y="16"
                 width="52"

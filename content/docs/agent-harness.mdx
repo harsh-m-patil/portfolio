@@ -1,47 +1,29 @@
 ---
 title: About Agent Harnesses
-description: Brief overview of Agent Harnesses such as Claude Code, Codex, Opencode and Pi.
+description: What happens between a prompt and a tool call in coding agents like Claude Code and Codex.
 imageUrl: "/blogs/agents.png"
 date:
 ---
 
-![Agents](/blogs/agents.png)
-
 ## Overview
 
-You may have heard the term agent harness throwed around here and there, but
-what exactly is a agent harness.
+Ask a coding agent to fix a bug and it might open a file, search the
+project, edit a few lines, and run the tests. Which of those steps does the
+model actually perform?
 
-Lets understand what exactly a harness is in this blog.
-
-- What is harness is
-- how tools like Claude Code,Cursor actually work  
-- why the harness affects output quality so much  
-- and why the core of all this is much simpler than it looks
+To answer that, let’s look at the software around the model, the **harness**,
+and follow a single tool call from start to finish.
 
 ## The model only generates text
 
-At the heart of every coding agent there is a LLM.
-And regardless whatever this agents do, the model itself is still doing one basic
-thing:
+At the heart of a coding agent is a language model. Given the conversation
+so far, it predicts the next token, then the next, until it finishes its response.
 
-**Predicting Text**
+The model itself can’t open files, edit code, or delete your production database :)
 
-That's it. It's just guessing what's come after a given word over and over again.
+So how do tools like Cursor and Claude Code get work done on your machine?
 
-It cannot "open files", "edit code", or "delete your production database :)"
-
-So if this is the case, how does coding agents like Cursor and Claude Code can:
-
-- explore your project
-- search for files
-- edit code
-- run shell commands
-- and keep working step and step until a given task is completed.
-
-The answer is **tool calling**, orchestrated by a **harness**
-
----
+The answer is **tool calling**, orchestrated by a **harness**.
 
 ## What is a harness?
 
@@ -73,18 +55,16 @@ All of this can massively influence how good the final result is.
 
 ## How tool calling works
 
-Lets say you ask your agent:
+Say you ask your agent a question.
 
-> What are the contents of this directory:
+> What are the contents of this directory?
 
 A plain chat model can’t actually inspect your filesystem.  
 But a harness can give it a tool like `bash`.
 
-Instructions on how to use this tool are already present in the context, and the 
-tool descriptions are send via API.
-
-The model outputs special tokens that tells the harness, that it wants to call
-a tool with given parameters.
+The harness sends a description of each available tool to the model.
+The model can then request a tool and specify the arguments to pass to it.
+Here’s a simplified example.
 
 ```xml
 <tool: bash>

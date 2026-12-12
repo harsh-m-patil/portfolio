@@ -15,7 +15,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(site),
   title: { default: `${name} — Software Engineer`, template: `%s | ${name}` },
   description:
-    "Software engineer from Kolhapur district, India. Projects, experience, and writing about developer tools and AI.",
+    "Software engineer from Kolhapur, India. Projects, experience, and writing about developer tools and AI.",
 };
 
 export default function Layout({ children }: { children: React.ReactNode }) {

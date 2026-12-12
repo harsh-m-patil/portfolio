@@ -1,23 +1,20 @@
 ---
 title: Tokenization
-description: How LLM's break text into tokens and how to use them effectively.
+description: See how language models split text into tokens and compare encodings as you type.
 imageUrl: "/blogs/tokens.png"
 ---
 
-![token generation](/blogs/tokens.png)
-
 import { Tokenizer } from "../components/tokenizer";
 
-Large Language Models (LLMs) process text by breaking it down into smaller
-units called tokens.
+Language models break text into smaller units called tokens. A token might
+be a whole word, part of a word, or even a space followed by a word.
 
-We are charged per million tokens input and output by most LLM providers.
-The context length is also measured in tokens.
-So generally the lesser the tokens the better.
+Token counts matter because they determine how much text fits in a model’s
+context window. Many providers also charge by the number of input and output tokens.
 
 <Callout type="warn">
-  Not completed yet, stay tuned! Try the interaractive tokenizer in the
-  meantime.
+  This note is still in progress. Try changing the model below to see how
+  different tokenizers split the same text.
 </Callout>
 
 <Tokenizer />

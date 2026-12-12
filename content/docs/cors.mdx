@@ -1,10 +1,8 @@
 ---
 title: Understanding CORS
-description: understanding Cross-Origin Resource Sharing (CORS) and building a simple CORS middleware in TypeScript.
+description: Trace a blocked browser request and handle CORS headers and preflights in Express.
 imageUrl: "/blogs/cors/banner.png"
 ---
-
-![img](/blogs/cors/banner.png)
 
 If you've ever tried to fetch data or access a resource from a different origin, you’ve probably encountered a **CORS error**.
 
@@ -83,8 +81,7 @@ app.listen(3000, () => {
 });
 ```
 
-If i try to access this server from a different origin in the browser for example, `http://localhost:4321`, I will get a CORS error.
-NOTE: I have a different website running on port 4321, you can use any other port or domain.
+My frontend runs at `http://localhost:4321`. The Express server listens on port 3000, so the two have different origins. When my frontend tries to read the response, the browser reports a CORS error.
 
 ![cors error](../assets/cors-error.png)
 
@@ -110,26 +107,21 @@ app.listen(3000, () => {
 });
 ```
 
-<Callout title="Warning" type="error">
-  `Access-Control-Allow-Origin: '*'` should not be used in production as it allows any origin to access your resource, which can lead to security vulnerabilities. Instead, mention the particular origins specifically as comma separated values.
-
-`Access-Control-Allow-Credentials: true` cannot be used with wildcard `*`.
-
+<Callout title="Choosing allowed origins">
+  This demo uses `*` so any origin can read the public response without credentials.
+  For credentialed requests, check the incoming `Origin` against an allowlist
+  and return only the matching origin in
+  [`Access-Control-Allow-Origin`](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Access-Control-Allow-Origin).
+  A comma-separated list won’t work. Include `Vary: Origin` when the response varies by origin.
 </Callout>
 
-<Callout>
-  But as this is just a demo, we can use `*` to allow any origin.
-</Callout>
-
----
-
-- Now we have added the `Access-Control-Allow-Origin` header to the response, which allows any origin to access this resource. If you try to access it from `http://localhost:4321`, it should work without any CORS errors.
+Now the browser lets my frontend read the response.
 
 ![cors success](../assets/cors-success.png)
 
 ---
 
-### Making a Complex Requests
+### Making a Complex Request
 
 - Now let's try a different request
   ![complex request](../assets/complex-request-cors-error.png)

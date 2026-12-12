@@ -1,3 +1,5 @@
+import { Fort } from "./fort";
+
 export function Sky() {
   return (
     <div className="sky" aria-hidden="true">
@@ -44,7 +46,7 @@ export function Sky() {
           <use href="#cloud" x="337" y="11" />
           <path d="M3 30h17v1H3zM27 24h6v1h-6zM97 21h14v1H97zM211 28h11v1h-11zM291 33h7v1h-7zM330 31h13v1h-13z" />
         </g>
-        <g fill="var(--spark)">
+        <g className="stars" fill="var(--spark)">
           <use href="#spark" x="33" y="10" />
           <use href="#spark" x="151" y="19" />
           <use href="#spark" x="318" y="8" />
@@ -57,9 +59,26 @@ export function Sky() {
 
 export function Skyline() {
   return (
-    <div className="skyline" aria-hidden="true">
+    <Fort>
       <svg aria-hidden="true" viewBox="0 0 360 46" shapeRendering="crispEdges">
         <defs>
+          <clipPath id="arch">
+            <path d="M174 30V21h2v-2h2v-2h4v2h2v2h2v9z" />
+          </clipPath>
+          <g id="gate-leaf">
+            <path fill="var(--near)" d="M0 0h6v13H0z" />
+            <path fill="var(--mid)" d="M1 5h4v1H1zm0 5h4v1H1z" opacity=".6" />
+            <path fill="#ffbf5b" d="M4 7h1v2H4z" />
+          </g>
+          <radialGradient id="torchlight">
+            <stop stopColor="#ffa333" stopOpacity=".85" />
+            <stop offset="1" stopColor="#ff8121" stopOpacity="0" />
+          </radialGradient>
+          <g id="mashal">
+            <circle r="9" fill="url(#torchlight)" />
+            <path fill="#ff691e" d="M-2 1v-3h1v-2h1v2h1v1h1v2z" />
+            <path fill="#ffec89" d="M-1 1v-2h2v2z" />
+          </g>
           <pattern
             id="rampart"
             width="5"
@@ -90,9 +109,27 @@ export function Skyline() {
           <use href="#bastion" x="215" y="18" />
           <path
             fill="var(--near)"
-            d="M174 30V21h2v-2h2v-2h4v2h2v2h2v9zM148 24h17v1h-17zm47 0h17v1h-17zM179 1h1v12h-1z"
+            d="M148 24h17v1h-17zm47 0h17v1h-17zM179 1h1v12h-1z"
           />
-          <path fill="#ff7324" d="M180 1h7v1h5v1h-3v1h-4v1h4v1h-9z" />
+          <g clipPath="url(#arch)">
+            <path fill="#ffe498" d="M174 17h12v13h-12z" />
+            <use className="gate-leaf" href="#gate-leaf" x="174" y="17" />
+            <g transform="translate(360 0) scale(-1 1)">
+              <use className="gate-leaf" href="#gate-leaf" x="174" y="17" />
+            </g>
+          </g>
+          <path fill="var(--near)" d="M136 14h2v2h-2zM222 14h2v2h-2z" />
+          <g className="torches">
+            <use href="#mashal" x="137" y="13" />
+            <use href="#mashal" x="223" y="13" />
+          </g>
+          {/* Keep the hoist fixed as the wave travels out to the fork. */}
+          <g className="flag" fill="#ff7324">
+            <rect x="180" y="1" width="2" height="5" />
+            <path d="M182 1h2v5h-2z" />
+            <path d="M184 1h1v5h-1zM185 1h2v3h-2zM185 5h2v1h-2z" />
+            <path d="M187 2h5v1h-3v1h-2zM187 5h2v1h-2z" />
+          </g>
         </g>
 
         <g fill="var(--near)">
@@ -104,7 +141,12 @@ export function Skyline() {
             <use key={x} href="#tree" x={x} y={28 + (Math.abs(x) % 7)} />
           ))}
         </g>
+        <g className="steps" fill="#ffbd60">
+          <path d="M175 29h10v1h-10zM174 31h12v1h-12z" />
+          <path d="M173 34h14v1h-14zM171 37h18v1h-18z" />
+          <path d="M169 40h22v1h-22zM166 44h28v1h-28z" />
+        </g>
       </svg>
-    </div>
+    </Fort>
   );
 }

@@ -1,6 +1,6 @@
 export const name = "Harshwardhan Patil";
 export const site = "https://harshmpatil.xyz";
-export const location = "Kolhapur district, India";
+export const location = "Kolhapur";
 export const socials = [
   {
     name: "Email",

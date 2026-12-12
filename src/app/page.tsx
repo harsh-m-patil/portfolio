@@ -1,12 +1,13 @@
 import { IconBrandGithub, IconBrandLinkedin } from "@tabler/icons-react";
-import { Mail, MapPin } from "lucide-react";
+import { Mail } from "lucide-react";
 import Image from "next/image";
 import { LocalTime } from "@/components/local-time";
 import { Projects } from "@/components/projects";
+import { Rankala } from "@/components/rankala";
 import { Toolbox } from "@/components/toolbox";
 import { Workstation } from "@/components/workstation";
 import { Writing } from "@/components/writing";
-import { location, socials, workExperience } from "@/data/profile";
+import { socials, workExperience } from "@/data/profile";
 
 export default function Home() {
   return (
@@ -14,8 +15,7 @@ export default function Home() {
       <section className="hero">
         <div className="intro">
           <div className="location">
-            <MapPin size={15} />
-            {location}
+            <Rankala />
             <LocalTime />
           </div>
           <h1>

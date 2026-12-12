@@ -1,11 +1,11 @@
 @import "tailwindcss";
 :root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --bg: #fcfaf4;
   --ink: #201e1b;
   --muted: #5e5b54;
   --line: #d9d3c7;
   --soft: #f7f7f7;
-  --pad: 0px;
   --frame: 990px;
   --horizon: #ffc093;
   --cloud: #fff8e6b3;
@@ -92,6 +92,8 @@ body {
   height: 100%;
 }
 .skyline {
+  display: block;
+  width: 100%;
   overflow: hidden;
   background: linear-gradient(
     transparent,
@@ -105,6 +107,20 @@ body {
   left: 50%;
   transform: translateX(-50%);
   display: block;
+}
+.skyline:focus-visible {
+  outline-offset: -4px;
+}
+.torches,
+.steps path {
+  opacity: 0;
+}
+.skyline:is([data-open="true"], :focus-visible) .torches,
+.skyline[data-open="true"] .steps path {
+  opacity: 1;
+}
+.skyline[data-open="true"] .gate-leaf {
+  transform: translateX(-5px);
 }
 .brand {
   display: flex;
@@ -135,6 +151,53 @@ footer {
 .links a:is(:hover, :focus-visible):after {
   transform: scaleX(1);
 }
+.location-preview {
+  display: flex;
+  margin-block: -7px;
+}
+.location button {
+  anchor-name: --location;
+  font-size: 1.08em;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  text-decoration: underline dotted;
+  text-underline-offset: 4px;
+}
+.location:has(:popover-open) button {
+  color: var(--accent);
+}
+.postcard {
+  margin: auto;
+  width: min(344px, 90vw);
+  padding: 11px 11px 8px;
+  border: 1px solid #422e3838;
+  background: #fffaf0;
+  color: #452e42;
+  box-shadow:
+    0 10px 30px #28193238,
+    0 2px 4px #28193218;
+}
+@supports (top: anchor(bottom)) {
+  .postcard {
+    position-anchor: --location;
+    inset: anchor(bottom) auto auto anchor(left);
+    position-try-fallbacks: flip-block;
+    margin: 0;
+  }
+}
+.postcard figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 8px;
+  font: 500 13px var(--font-geist-mono);
+}
+.postcard span {
+  font: 600 17px sans-serif;
+  color: #a13c22;
+}
 .location time {
   display: inline-flex;
   align-items: center;
@@ -150,7 +213,8 @@ footer {
   margin-left: 6px;
 }
 button,
-summary {
+summary,
+select {
   cursor: pointer;
 }
 a,
@@ -183,8 +247,7 @@ footer,
 .actions a,
 .location,
 summary,
-footer div,
-.article > a {
+footer div {
   display: flex;
   align-items: center;
 }
@@ -203,16 +266,22 @@ footer {
   margin-left: auto;
 }
 .theme {
+  display: grid;
   color: var(--muted);
   padding: 8px;
   margin-right: -8px;
 }
+.theme svg {
+  grid-area: 1 / 1;
+}
 .theme svg + svg,
 [data-period="night"] .theme svg:first-child {
-  display: none;
+  opacity: 0;
+  transform: rotate(-70deg) scale(0.55);
 }
 [data-period="night"] .theme svg + svg {
-  display: block;
+  opacity: 1;
+  transform: none;
 }
 :where([data-period="night"]) .brand img {
   filter: invert(1) hue-rotate(180deg);
@@ -334,7 +403,6 @@ h1 {
   position: relative;
   width: 100%;
   aspect-ratio: 8 / 7;
-  cursor: pointer;
 }
 .machine canvas {
   width: 100%;
@@ -363,7 +431,7 @@ h2 {
   text-transform: uppercase;
   margin-bottom: 30px;
 }
-main > section:not(.article) h2:before {
+main > section h2:before {
   content: "";
   display: inline-block;
   width: 10px;
@@ -433,10 +501,6 @@ h3 {
 .project p,
 .position p {
   text-wrap: pretty;
-}
-.project p,
-.position p,
-.post p {
   color: var(--muted);
   line-height: 1.6;
   margin-top: 6px;
@@ -495,11 +559,21 @@ h3 {
   gap: 1cqw 4cqw;
   padding: 4cqw 3cqw 10cqw;
 }
-.snippet span {
+.snippet > span {
   color: #978d80;
 }
 .snippet b {
   color: #a13808;
+}
+.revision {
+  display: inline-grid;
+}
+.revision > * {
+  grid-area: 1 / 1;
+}
+.revision strong {
+  color: #287046;
+  opacity: 0;
 }
 .snippet u {
   text-decoration: wavy underline #cd4611;
@@ -690,9 +764,6 @@ h3 {
   width: 100%;
   height: 100px;
 }
-.post p {
-  margin-top: 18px;
-}
 footer {
   justify-content: space-between;
   gap: 20px;
@@ -702,72 +773,6 @@ footer {
 footer div {
   gap: 20px;
 }
-#writing h1,
-.article h1 {
-  font-size: 42px;
-  margin-bottom: 36px;
-}
-.article {
-  padding-inline: max(var(--pad), calc(50% - 360px));
-  font-size: 17px;
-  overflow-wrap: anywhere;
-}
-.article > a {
-  gap: 6px;
-  color: var(--muted);
-  font-size: 14px;
-  margin-bottom: 36px;
-}
-.article :is(p, ul, ol, pre, aside, img, figure) {
-  margin: 22px 0;
-}
-.article img {
-  height: auto;
-  border-radius: 10px;
-}
-.article h2 {
-  margin: 48px 0 20px;
-}
-.article h3 {
-  margin: 32px 0 16px;
-}
-.article :is(p, li) a {
-  text-decoration: underline;
-}
-.article pre,
-.article aside,
-textarea,
-select {
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  background: var(--soft);
-  font-size: 14px;
-  overflow: auto;
-}
-.article figure pre {
-  background: #161b22;
-  color: #eee;
-}
-.article pre span {
-  color: var(--shiki-dark);
-}
-.article textarea {
-  display: block;
-  width: 100%;
-  margin: 12px 0;
-  background: var(--bg);
-}
-.article aside pre {
-  white-space: pre-wrap;
-}
-mark {
-  background: #c4efff;
-}
-mark:nth-child(even) {
-  background: #f6cefe;
-}
-
 .actions a:active {
   transform: translateY(3px);
   box-shadow: none;
@@ -775,7 +780,101 @@ mark:nth-child(even) {
 .machine:active {
   transform: scale(0.985);
 }
+@keyframes postcard-in {
+  from {
+    opacity: 0;
+    transform: translateY(-5px) rotate(-2deg) scale(0.97);
+  }
+}
+@keyframes drift {
+  to {
+    transform: translate(10px, -4px);
+  }
+}
+@keyframes shimmer {
+  50% {
+    transform: translateX(3px);
+    opacity: 0.65;
+  }
+}
+@keyframes flicker {
+  50% {
+    opacity: 0.72;
+  }
+}
+@keyframes flutter {
+  12.5% {
+    transform: translateY(-1px);
+    fill: #ff963b;
+  }
+  37.5%,
+  87.5% {
+    transform: none;
+    fill: #ff7324;
+  }
+  62.5% {
+    transform: translateY(1px);
+    fill: #ef5917;
+  }
+}
+@keyframes glint {
+  50% {
+    transform: scale(1.5);
+  }
+}
+@keyframes ripple {
+  50% {
+    translate: 0 -3px;
+  }
+}
+@keyframes keypress {
+  50% {
+    transform: translate(1px, 1px) rotate(-9deg);
+    box-shadow: none;
+  }
+}
 @media (prefers-reduced-motion: no-preference) {
+  .postcard:popover-open {
+    animation: postcard-in 200ms var(--ease-out);
+  }
+  .postcard:popover-open .birds {
+    animation: drift 2s steps(10) forwards;
+  }
+  .postcard:popover-open .reflections path {
+    animation: shimmer 1.4s steps(3) 3;
+  }
+  .postcard:popover-open .reflections path + path {
+    animation-delay: -700ms;
+  }
+  .gate-leaf {
+    transition: transform 380ms steps(5);
+  }
+  .torches,
+  .steps path {
+    transition: opacity 160ms ease;
+  }
+  .skyline[data-open="true"] .steps path:first-child {
+    transition-delay: 100ms;
+  }
+  .skyline[data-open="true"] .steps path:nth-child(2) {
+    transition-delay: 200ms;
+  }
+  .skyline[data-open="true"] .steps path:last-child {
+    transition-delay: 300ms;
+  }
+  .skyline[data-open="true"] .torches use {
+    animation: flicker 360ms steps(2) 10;
+  }
+  .skyline[data-open="true"] .torches use + use {
+    animation-delay: -180ms;
+  }
+  .theme svg {
+    transition:
+      transform 260ms var(--ease-out),
+      opacity 150ms ease,
+      translate 180ms var(--ease-out),
+      rotate 180ms var(--ease-out);
+  }
   .book {
     transition: transform 0.22s cubic-bezier(0.2, 0.75, 0.2, 1);
   }
@@ -786,7 +885,6 @@ mark:nth-child(even) {
   .links a:after,
   summary svg,
   .hero h1 img,
-  .theme svg,
   .machine {
     transition:
       transform 0.18s ease-out,
@@ -796,14 +894,90 @@ mark:nth-child(even) {
 @media (hover: hover) and (pointer: fine) and (
     prefers-reduced-motion: no-preference
   ) {
-  .window {
-    transition: transform 180ms cubic-bezier(0.23, 1, 0.32, 1);
+  :where(footer:hover + .skyline, .skyline:hover) .flag path {
+    animation: flutter 800ms steps(1, end) infinite;
+  }
+  .flag path:nth-of-type(2) {
+    animation-delay: 100ms;
+  }
+  .flag path:last-child {
+    animation-delay: 200ms;
+  }
+  .theme:hover svg {
+    translate: 0 -2px;
+    rotate: 12deg;
+  }
+  :where(.sky:has(+ header .theme:hover)) .stars use {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: glint 480ms ease-in-out;
+  }
+  .stars use:nth-child(2) {
+    animation-delay: 90ms;
+  }
+  .stars use:first-child {
+    animation-delay: 180ms;
+  }
+  .window,
+  .actions svg,
+  .project h3 svg,
+  .project .source svg,
+  .edition svg {
+    transition: transform 180ms var(--ease-out);
+  }
+  .actions a:first-child:hover svg {
+    transform: translateY(-1px) rotate(-12deg);
+  }
+  .actions a:not(:first-child):hover svg,
+  .project .source:hover svg {
+    transform: scale(1.12);
+  }
+  .project h3 a:hover .lucide-arrow-up-right,
+  .post:hover .edition svg {
+    transform: translate(2px, -2px);
+  }
+  .post:hover .book > svg > * {
+    animation-name: ripple;
+    animation-duration: 280ms;
+    animation-timing-function: ease-in-out;
+  }
+  .revision > *,
+  .suggestion {
+    transition:
+      opacity 140ms ease,
+      transform 200ms var(--ease-out);
+  }
+  .revision strong {
+    transform: translateY(3px);
+  }
+  .project:has(h3 a:hover) :is(.revision u, .suggestion) {
+    opacity: 0;
+    transform: translateY(-3px);
+  }
+  .project:has(h3 a:hover) .revision strong {
+    opacity: 1;
+    transform: none;
+  }
+  :where(.project:has(h3 a:hover)) .questions div:before {
+    animation: keypress 240ms ease-out;
+  }
+  .questions div:nth-child(2):before {
+    animation-delay: 80ms;
+  }
+  .questions div:last-child:before {
+    animation-delay: 160ms;
   }
   .project:has(h3 a:hover) .window {
     transform: translateY(-1cqw);
   }
 }
 @media (hover: hover) {
+  :is(footer:hover + .skyline, .skyline:hover) .torches {
+    opacity: 1;
+  }
+  .location button:hover {
+    color: var(--accent);
+  }
   footer a:hover {
     color: var(--ink);
   }
@@ -816,9 +990,6 @@ mark:nth-child(even) {
   }
   .actions a:hover:not(:active) {
     transform: translateY(-2px);
-  }
-  .theme:hover svg {
-    transform: translateY(-2px) rotate(12deg);
   }
   .machine:hover span {
     color: var(--accent);
@@ -991,10 +1162,6 @@ mark:nth-child(even) {
   }
   footer {
     font-size: 13px;
-  }
-  #writing h1,
-  .article h1 {
-    font-size: 32px;
   }
 }
 @media (max-width: 380px) {

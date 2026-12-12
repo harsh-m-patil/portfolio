@@ -17,7 +17,12 @@ function Editor() {
           <b>== Experience</b>
           <span>13</span>
           <div>
-            - <u>Worked on</u> a chess engine
+            -{" "}
+            <span className="revision">
+              <u>Worked on</u>
+              <strong>Developed</strong>
+            </span>{" "}
+            a chess engine
           </div>
           <span>14</span>
           <div />
