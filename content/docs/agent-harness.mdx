@@ -4,89 +4,112 @@ description: What happens between a prompt and a tool call in coding agents like
 imageUrl: "/blogs/agents.png"
 ---
 
-## Overview
+If you have used Cursor, Claude Code, or Codex CLI, you have watched an agent
+read files, run tests, and edit code—even though the underlying model never
+touches your disk. That gap between “chat” and “action” is the **harness**.
 
-Ask a coding agent to fix a bug and it might open a file, search the
-project, edit a few lines, and run the tests. Which of those steps does the
-model actually perform?
-
-To answer that, let’s look at the software around the model, the **harness**,
-and follow a single tool call from start to finish.
-
-## The model only generates text
-
-At the heart of a coding agent is a language model. Given the conversation
-so far, it predicts the next token, then the next, until it finishes its response.
-
-The model itself can’t open files, edit code, or delete your production database :)
-
-So how do tools like Cursor and Claude Code get work done on your machine?
-
-The answer is **tool calling**, orchestrated by a **harness**.
+![Agent harness overview](/blogs/agents.png)
 
 ## What is a harness?
 
 A harness is the **environment and tool layer around the model**.
 
-It is a software layer that:
+It is software that:
 
-- tells the model what tools it has access to
-- receives tool calls from the model
-- decides whether those tool calls are safe to run
-- executes them
-- feeds the results back into the conversation
-- and keeps that whole loop going until the model is done
+- tells the model what tools it can call
+- receives those tool calls from model output
+- decides whether it is safe to run them
+- executes them on your machine or against an API
+- appends the results back into the conversation
+- repeats until the task finishes or a limit is hit
 
-So when people are comparing different coding agents, they are not just comparing
-the models.
+**CORS** is enforced by the browser between your frontend and an API. **Tool
+calling** is orchestrated by the harness between the model and your computer.
+The model only emits text; the harness interprets part of that text as commands.
 
-They're comparing:
-
-- Tools
-- tool descriptions
-- system prompt
-- the permission model
-- the context management
-
-All of this can massively influence how good the final result is.
+<Callout title="Note">
+  The model cannot run `rm -rf` on its own. Something in the harness must parse
+  a tool call, approve it, and invoke your shell. If that layer is buggy or too
+  permissive, that is where risk lives—not inside the weights.
+</Callout>
 
 ---
 
-## How tool calling works
+## The model only generates text
 
-Say you ask your agent a question.
+At the heart of a coding agent is a language model. Given the conversation so
+far, it predicts the next token, then the next, until it stops.
+
+The model itself can’t open files, edit code, or delete your production database :)
+
+So how do products like Cursor and Claude Code get work done?
+
+The answer is **tool calling**, wired up by a harness.
+
+---
+
+## The tool-calling flow
+
+Here’s what happens when you ask a grounded question:
+
+1. The harness builds a request: system instructions, tool schemas, and chat history.
+2. The model responds—either plain text to you or a structured **tool call**.
+3. If a tool call appears, the harness validates arguments and permissions.
+4. The harness runs the tool (shell, file read, HTTP, MCP server, …).
+5. The harness appends a **tool result** message to history.
+6. The model is invoked again with the updated transcript.
+
+That loop is the architecture behind nearly every modern coding agent.
+
+---
+
+## How the model requests a tool
+
+Say you ask:
 
 > What are the contents of this directory?
 
-A plain chat model can’t actually inspect your filesystem.  
-But a harness can give it a tool like `bash`.
+A plain chat model can’t inspect your filesystem. A harness exposes a tool such
+as `bash` or `list_dir` in the API payload. The model answers with a special
+message that means “run this tool with these arguments.”
 
-The harness sends a description of each available tool to the model.
-The model can then request a tool and specify the arguments to pass to it.
-Here’s a simplified example.
+Vendors use different on-the-wire formats. Conceptually they all carry the same
+fields:
 
-```xml
-<tool: bash>
-ls -la
-</tool>
+```json title="tool-call.json"
+{
+  "role": "assistant",
+  "tool_calls": [
+    {
+      "id": "call_1",
+      "type": "function",
+      "function": {
+        "name": "bash",
+        "arguments": "{\"command\":\"ls -la\"}"
+      }
+    }
+  ]
+}
 ```
 
-At that point, the model stops.
+At that point generation **stops**. The harness—not the model—runs `ls -la`.
 
-Then the harness takes over:
+Then the harness adds something like:
 
-1. It sees the tool call
-2. It runs `ls -la`
-3. It captures the output
-4. It appends that output to the chat history
-5. It sends the updated conversation back to the model
-6. The model continues from there
+```json title="tool-result.json"
+{
+  "role": "tool",
+  "tool_call_id": "call_1",
+  "content": "total 24\ndrwxr-xr-x  5 you  staff  160 README.md\n..."
+}
+```
 
-So every tool call creates a loop:
+The model sees the directory listing on the next turn and continues in plain
+English.
 
-**model → tool call → harness executes → result added to history → model continues**
+So every tool invocation is really:
 
-That’s the core architecture behind nearly every modern AI coding tool.
+**model → tool call → harness executes → result in history → model continues**
 
 ---
 
@@ -95,57 +118,203 @@ That’s the core architecture behind nearly every modern AI coding tool.
 ### Tool surface
 
 The harness decides which tools exist (`read_file`, `grep`, `apply_patch`,
-browser, MCP servers, and so on) and how they are described to the model.
-Small wording changes in a tool schema can steer the model toward safer call
-patterns or toward spammy retries.
+browser automation, MCP servers, and so on) and how they are described in JSON
+Schema. Small wording changes can steer the model toward narrow, safe calls—or
+toward spammy retries across your repo.
 
 <Callout title="Same model, different tools">
   Drop a strong model into a harness with no shell access and it becomes a
-  chatbot. Give it file search, an editor, and test runners and it feels like a
-  teammate. The gap is mostly harness design.
+  chatbot. Give it search, an editor, and test runners and it feels like a
+  teammate. Most of the product gap is harness design.
 </Callout>
 
 ### Permissions and sandboxing
 
-Before a command runs, the harness checks policy: allow lists, path rules,
-network access, and user approval prompts. Claude Code, Cursor, Codex, and
-OpenCode each make different tradeoffs between speed and safety.
+Before a command runs, policy checks fire: allow lists, path rules, network
+access, and interactive approval prompts. Claude Code, Cursor, Codex, and
+OpenCode make different tradeoffs between speed and safety.
 
 A strict harness interrupts often but leaks fewer secrets. A permissive harness
-moves faster but needs better defaults for destructive commands.
+moves faster but needs better guardrails around destructive commands.
 
 ### Context management
 
 Long tasks blow past any context window. Harnesses summarize older messages,
-trim tool output, attach retrieval results, or swap in project-specific
-instructions. Two agents with the same model can feel wildly different if one
-compacts history aggressively and the other dumps entire files into every turn.
+trim verbose tool output, retrieve snippets, or inject repo-specific rules. Two
+agents with the same base model can feel nothing alike if one compacts history
+aggressively and the other pastes entire files every turn.
 
 ### System prompt and runtime hints
 
-The harness wraps your request with project rules, output formats, and
-reminders (“run tests”, “prefer minimal diffs”). That invisible preamble is
-often larger than the user message and strongly shapes behavior.
+The harness wraps your message with project instructions, output formats, and
+reminders (“run tests”, “prefer minimal diffs”). That preamble is often larger
+than what you typed—and it strongly shapes behavior.
+
+---
+
+## Let's get our hands dirty!
+
+To see why libraries and products wrap this in so much code, let’s sketch a
+**minimal harness** in TypeScript. This is not production-grade; it shows the
+moving parts the way our CORS post showed raw headers before reaching for
+`cors`.
+
+### Define a tool the model can call
+
+```typescript title="tools.ts"
+export const tools = [
+  {
+    type: "function",
+    function: {
+      name: "bash",
+      description: "Run a shell command in the project workspace",
+      parameters: {
+        type: "object",
+        properties: {
+          command: { type: "string" },
+        },
+        required: ["command"],
+      },
+    },
+  },
+] as const;
+
+type ToolName = (typeof tools)[number]["function"]["name"];
+```
+
+Those objects mirror what providers send in the `tools` field of a chat
+completion request. The model never sees your TypeScript—only this JSON schema
+and the descriptions in it.
+
+### Run one turn of the loop
+
+```typescript title="harness.ts"
+import { execFile } from "node:child_process";
+import { promisify } from "node:util";
+
+const execFileAsync = promisify(execFile);
+
+type Message =
+  | { role: "user" | "system"; content: string }
+  | {
+      role: "assistant";
+      content: string | null;
+      tool_calls?: Array<{
+        id: string;
+        type: "function";
+        function: { name: string; arguments: string };
+      }>;
+    }
+  | { role: "tool"; tool_call_id: string; content: string };
+
+const history: Message[] = [
+  {
+    role: "system",
+    content:
+      "You are a coding agent. Use bash when you need filesystem output.",
+  },
+  { role: "user", content: "List the files in the current directory." },
+];
+
+async function runBash(command: string) {
+  const { stdout, stderr } = await execFileAsync("bash", ["-lc", command], {
+    cwd: process.cwd(),
+    timeout: 10_000,
+    maxBuffer: 1_048_576,
+  });
+  return stdout || stderr;
+}
+
+async function complete(messages: Message[]) {
+  // Call your provider here. It returns an assistant message, maybe with tool_calls.
+  return callChatApi({ messages, tools });
+}
+
+export async function agentLoop() {
+  for (let step = 0; step < 8; step++) {
+    const assistant = await complete(history);
+    history.push(assistant);
+
+    if (!assistant.tool_calls?.length) {
+      return assistant.content;
+    }
+
+    for (const call of assistant.tool_calls) {
+      if (call.function.name !== "bash") {
+        throw new Error(`Unexpected tool: ${call.function.name}`);
+      }
+      const { command } = JSON.parse(call.function.arguments) as {
+        command: string;
+      };
+      const output = await runBash(command);
+      history.push({
+        role: "tool",
+        tool_call_id: call.id,
+        content: output,
+      });
+    }
+  }
+
+  throw new Error("Tool loop exceeded step limit");
+}
+```
+
+A real product replaces `callChatApi` with streaming, retries, and provider
+auth. It also adds **approval UI** before `runBash`, path sandboxes, and output
+trimming before the next model call.
+
+---
+
+### When the tool fails
+
+Harnesses should feed errors back as tool results, not crash the session. If
+`pnpm test` exits with code 1, the model can read stderr and try a fix—exactly
+what you want from a coding agent.
+
+```json title="tool-error.json"
+{
+  "role": "tool",
+  "tool_call_id": "call_2",
+  "content": "Exit code 1\n\nError: Cannot find module '@/lib/db' imported from src/app/api/route.ts"
+}
+```
+
+Compare that to silently swallowing failures: the model hallucinates green tests
+while your terminal tells a different story.
+
+---
+
+### What changes between products
+
+If you log **which tools** fire—not only the final diff—you will see harness
+differences quickly:
+
+| Layer | What to watch |
+| ----- | --------------- |
+| Tool schema | Does the model search before reading huge files? |
+| Permissions | Do dangerous commands pause for approval? |
+| Context | Are old tool outputs summarized or replayed verbatim? |
+| Stop conditions | Does the agent exit after one edit or keep verifying? |
+
+Benchmarks that only swap model weights miss most of what you feel day to day.
 
 ---
 
 ## Why harness quality matters
 
-Benchmarks that only swap model weights miss most of what developers feel day to
-day: Does the agent read the right file on the first try? Does it recover from a
-failed test? Does it ask before deleting data?
+Two products advertising the “same” base model can diverge because one ships:
 
-Those outcomes depend on loops the harness owns: retries, error formatting,
-parallel tool calls, and when to stop. Two products advertising the “same” base
-model can diverge because one ships better tool descriptions and tighter edit
-tools.
+- tighter edit tools (smaller, apply-patch style diffs)
+- better defaults for parallel search
+- clearer error formatting back to the model
+- saner stopping rules when tests pass
 
-When you evaluate an agent for real work, compare full stacks:
+When you evaluate an agent for real work:
 
 1. Run the same task in two products with similar models.
-2. Watch **which tools** get called, not only the final diff.
-3. Note where human approvals appear and whether failures are explained clearly.
-4. Check how each product handles a repo that exceeds the context window.
+2. Watch the tool trace, not only the last assistant message.
+3. Note where approvals appear and whether failures are explained clearly.
+4. Stress-test a repo larger than the context window.
 
 ---
 
@@ -153,10 +322,11 @@ When you evaluate an agent for real work, compare full stacks:
 
 In this post, we:
 
-- Separated what the **model** generates from what the **harness** executes
+- Defined the harness as the layer between model text and machine actions
 - Walked through the tool-calling loop step by step
-- Listed harness levers: tools, permissions, context, and system prompts
-- Saw why agent comparisons are really harness comparisons
+- Inspected example tool-call and tool-result messages
+- Built a minimal TypeScript loop with `bash` as a teaching stand-in
+- Saw how errors, permissions, and context shape real products
 
-The model predicts text. The harness turns those predictions into actions on
-your machine—and that glue is where most of the product differentiation lives.
+The model predicts text. The harness turns those predictions into commands on
+your machine—and that glue is where most of the differentiation lives.
