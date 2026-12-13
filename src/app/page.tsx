@@ -1,6 +1,7 @@
 import { IconBrandGithub, IconBrandLinkedin } from "@tabler/icons-react";
 import { Mail } from "lucide-react";
 import Image from "next/image";
+import { Delivery } from "@/components/delivery";
 import { LocalTime } from "@/components/local-time";
 import { Projects } from "@/components/projects";
 import { Rankala } from "@/components/rankala";
@@ -22,11 +23,7 @@ export default function Home() {
             I’m Harsh, a<br />
             <em>software engineer</em>
             <br />
-            at{" "}
-            <a href="https://www.swiggy.com/">
-              <Image src="/swiggy-com-logo.svg" alt="" width={46} height={46} />{" "}
-              Swiggy
-            </a>
+            at <Delivery />
             <span>.</span>
           </h1>
           <p className="bio">

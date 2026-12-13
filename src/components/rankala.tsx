@@ -58,7 +58,7 @@ export function Rankala() {
           d="M9 52h9v1H9zm15 3h6v1h-6zm25 5h19v1H49zm-9 8h7v1h-7zm78-13h9v1h-9zm6 13h14v1h-14z"
         />
       </svg>
-      <figcaption>
+      <figcaption className="postcard-caption">
         Rankala Lake <span lang="mr">कोल्हापूर</span>
       </figcaption>
     </LocationPreview>

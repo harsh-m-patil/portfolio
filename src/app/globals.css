@@ -179,6 +179,10 @@ footer {
     0 10px 30px #28193238,
     0 2px 4px #28193218;
 }
+.delivery {
+  pointer-events: none;
+  letter-spacing: -0.025em;
+}
 @supports (top: anchor(bottom)) {
   .postcard {
     position-anchor: --location;
@@ -186,15 +190,19 @@ footer {
     position-try-fallbacks: flip-block;
     margin: 0;
   }
+  .delivery {
+    position-anchor: --swiggy;
+    left: min(anchor(left), max(5vw, 95vw - 344px));
+  }
 }
-.postcard figcaption {
+.postcard-caption {
   display: flex;
   align-items: center;
   justify-content: space-between;
   padding-top: 8px;
   font: 500 13px var(--font-geist-mono);
 }
-.postcard span {
+.postcard-caption span {
   font: 600 17px sans-serif;
   color: #a13c22;
 }
@@ -344,6 +352,7 @@ h1 {
   letter-spacing: -0.02em;
 }
 .hero h1 a {
+  anchor-name: --swiggy;
   display: inline-flex;
   align-items: center;
   gap: 0.14em;
@@ -354,7 +363,7 @@ h1 {
   align-self: center;
   transform: translateY(0.055em) rotate(-6deg);
 }
-.hero :where(h1) span {
+.hero :where(h1) > span:last-child {
   color: #fa5a17;
 }
 .bio {
@@ -786,9 +795,28 @@ footer div {
     transform: translateY(-5px) rotate(-2deg) scale(0.97);
   }
 }
-@keyframes drift {
+@keyframes ride {
+  from {
+    transform: translateX(-94px);
+  }
   to {
-    transform: translate(10px, -4px);
+    transform: translateX(92px);
+  }
+}
+@keyframes commute {
+  from {
+    transform: translateX(101px);
+  }
+  to {
+    transform: translateX(-95px);
+  }
+}
+@keyframes drift {
+  from {
+    transform: translate(-87px, 5px);
+  }
+  to {
+    transform: translate(79px, -5px);
   }
 }
 @keyframes shimmer {
@@ -837,11 +865,17 @@ footer div {
   .postcard:popover-open {
     animation: postcard-in 200ms var(--ease-out);
   }
+  .delivery:popover-open .scooter {
+    animation: ride 4.3s steps(186) -1s infinite;
+  }
+  .delivery:popover-open .metro {
+    animation: commute 12s steps(196) -4.5s infinite;
+  }
   .postcard:popover-open .birds {
-    animation: drift 2s steps(10) forwards;
+    animation: drift 14s steps(166) -7.35s infinite;
   }
   .postcard:popover-open .reflections path {
-    animation: shimmer 1.4s steps(3) 3;
+    animation: shimmer 1.4s steps(3) infinite;
   }
   .postcard:popover-open .reflections path + path {
     animation-delay: -700ms;
