@@ -88,6 +88,14 @@ export function Projects() {
                 </a>
               )}
               <p>{project.description}</p>
+              {"stack" in project && (
+                <ul className="stackTags" aria-label="Tech stack">
+                  {project.stack.map((tool) => (
+                    <li key={tool}>{tool}</li>
+                  ))}
+                </ul>
+              )}
+              {"note" in project && <small>{project.note}</small>}
             </article>
           );
         })}

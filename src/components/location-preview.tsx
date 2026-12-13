@@ -19,7 +19,7 @@ export function LocationPreview({ children }: { children: React.ReactNode }) {
     >
       <button type="button" popoverTarget="rankala">
         <MapPin size={16} />
-        {location}
+        From {location}
       </button>
       <figure ref={postcard} id="rankala" popover="auto" className="postcard">
         {children}

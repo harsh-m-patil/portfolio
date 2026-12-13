@@ -1,7 +1,15 @@
 import { Bookshelf } from "@/components/writing";
+import { pageMetadata } from "@/data/metadata";
+import { name } from "@/data/profile";
 import styles from "./shelf.module.css";
 
-export const metadata = { title: "Writing" };
+export const metadata = pageMetadata({
+  title: `Writing | ${name}`,
+  description:
+    "Notes on coding agents, tokenization and web development, with interactive examples and code.",
+  path: "/blogs",
+  image: "/blogs/writing.png",
+});
 
 function Desk() {
   return (

@@ -1,14 +1,13 @@
 ---
 title: About Agent Harnesses
 description: What happens between a prompt and a tool call in coding agents like Claude Code and Codex.
+published: "2026-04-15"
 imageUrl: "/blogs/agents.png"
 ---
 
 If you have used Cursor, Claude Code, or Codex CLI, you have watched an agent
 read files, run tests, and edit code—even though the underlying model never
 touches your disk. That gap between “chat” and “action” is the **harness**.
-
-![Agent harness overview](/blogs/agents.png)
 
 ## What is a harness?
 
@@ -23,9 +22,7 @@ It is software that:
 - appends the results back into the conversation
 - repeats until the task finishes or a limit is hit
 
-**CORS** is enforced by the browser between your frontend and an API. **Tool
-calling** is orchestrated by the harness between the model and your computer.
-The model only emits text; the harness interprets part of that text as commands.
+For example, when you ask an agent to fix a failing test, the model might request a file read. The harness checks whether the file is in the workspace, reads it if allowed, and gives the contents to the model. The model can then propose an edit.
 
 <Callout title="Note">
   The model cannot run `rm -rf` on its own. Something in the harness must parse
@@ -154,10 +151,7 @@ than what you typed—and it strongly shapes behavior.
 
 ## Let's get our hands dirty!
 
-To see why libraries and products wrap this in so much code, let’s sketch a
-**minimal harness** in TypeScript. This is not production-grade; it shows the
-moving parts the way our CORS post showed raw headers before reaching for
-`cors`.
+Let’s build a **minimal harness** in TypeScript. We’ll give the model one tool, handle its request and feed the result back into the conversation.
 
 ### Define a tool the model can call
 

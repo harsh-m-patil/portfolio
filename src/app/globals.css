@@ -3,7 +3,7 @@
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --bg: #fcfaf4;
   --ink: #201e1b;
-  --muted: #5e5b54;
+  --muted: #514e48;
   --line: #d9d3c7;
   --soft: #f7f7f7;
   --frame: 990px;
@@ -424,16 +424,23 @@ h1 {
 }
 .machine span {
   position: absolute;
-  bottom: 1%;
-  left: 0;
-  right: 0;
-  font: 12px var(--font-geist-mono);
-  color: var(--muted);
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  padding: 5px 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  box-shadow: 0 2px 0 var(--line);
+  font: 500 13px var(--font-geist-mono);
+  color: var(--ink);
 }
 .machine b {
-  color: #fe620f;
-  margin-inline: 5px;
+  color: var(--accent);
+  margin-inline: 3px;
 }
+
 h2 {
   font: 500 14px var(--font-geist-mono);
   letter-spacing: 0.05em;
@@ -504,11 +511,32 @@ h3 {
   margin: -10px -10px -10px 0;
   color: var(--muted);
 }
-.project p {
+.project p,
+.project small,
+.stackTags {
   grid-column: 1 / -1;
 }
-.project p,
-.position p {
+.stackTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  list-style: none;
+  padding: 0;
+  margin-top: 12px;
+  font: 500 12px var(--font-geist-mono);
+}
+.stackTags li {
+  padding: 3px 7px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--bg);
+}
+.project small {
+  color: var(--muted);
+  font-size: 13px;
+  margin-top: 8px;
+}
+.project p {
   text-wrap: pretty;
   color: var(--muted);
   line-height: 1.6;
@@ -624,39 +652,36 @@ h3 {
 .questions div:last-child:before {
   background: #ffc797;
 }
-.job {
-  display: grid;
-  grid-template-columns: 24% 1fr;
-  gap: 24px;
-}
-.job h3 {
+.job header {
   display: flex;
   align-items: center;
-  align-self: start;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+.job header span {
+  margin-left: auto;
 }
 .job img {
   border-radius: 8px;
 }
 .job + .job {
-  margin-top: 30px;
-  padding-top: 30px;
+  margin-top: 36px;
+  padding-top: 32px;
   border-top: 1px dashed var(--line);
 }
 .job ol {
   list-style: none;
-  padding: 5px 0 0;
+  padding: 24px 0 0 14px;
 }
 .position {
   position: relative;
   display: grid;
-  grid-template-columns: 1fr auto;
-  align-items: baseline;
-  column-gap: 12px;
-  padding-left: 26px;
+  grid-template-columns: 29% 1fr;
+  gap: 14px 4%;
+  padding-left: 28px;
 }
 .position:not(:last-child) {
-  padding-bottom: 28px;
+  padding-bottom: 36px;
 }
 .position:not(:last-child):after {
   content: "";
@@ -664,7 +689,7 @@ h3 {
   top: 14px;
   left: 4px;
   height: 100%;
-  border-left: 1px dashed var(--muted);
+  border-left: 1px dashed var(--line);
 }
 .position:before {
   content: "";
@@ -687,16 +712,40 @@ h3 {
   font-size: 19px;
   letter-spacing: -0.03em;
   line-height: 1.4;
+  text-wrap: balance;
 }
+.job header span,
 .position small,
 .toolbox dt {
   color: var(--muted);
-  font: 400 13px var(--font-geist-mono);
+  font: 500 13px var(--font-geist-mono);
   letter-spacing: -0.035em;
 }
-.position p {
-  grid-column: 1 / -1;
-  margin-top: 3px;
+.position small {
+  display: block;
+  margin-top: 6px;
+}
+.contributions {
+  text-wrap: pretty;
+}
+.contributions p {
+  font-size: 17px;
+  line-height: 1.5;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+}
+.contributions ul {
+  color: var(--muted);
+  list-style: square;
+  padding-left: 17px;
+}
+.contributions li {
+  margin-top: 10px;
+  padding-left: 3px;
+}
+.contributions li::marker {
+  color: var(--accent);
+  font-size: 0.8em;
 }
 
 .toolbox {
@@ -708,7 +757,7 @@ h3 {
 
 .toolbox dl > div {
   display: grid;
-  grid-template-columns: 28% 1fr;
+  grid-template-columns: 145px 1fr;
   align-items: baseline;
   padding: 11px 0;
 }
@@ -1036,12 +1085,6 @@ footer div {
   }
 }
 @media (max-width: 960px) {
-  .position {
-    grid-template-columns: 1fr;
-  }
-  .position small {
-    margin-block: 5px;
-  }
   .toolbox dl > div {
     grid-template-columns: 130px 1fr;
   }
@@ -1150,7 +1193,7 @@ footer div {
   }
 
   .gallery,
-  .job,
+  .position,
   .toolbox {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1161,8 +1204,19 @@ footer div {
   .preview {
     margin-bottom: 14px;
   }
-  .job {
-    gap: 14px;
+  .position {
+    padding-left: 22px;
+  }
+  .position small {
+    display: inline-block;
+  }
+  .position small + small:before {
+    content: "·";
+    margin-inline: 6px;
+  }
+
+  .contributions p {
+    font-size: 16px;
   }
   .toolbox {
     gap: 20px;
@@ -1188,9 +1242,7 @@ footer div {
     align-self: center;
     margin: 0;
   }
-  .edition {
-    font-size: 10px;
-  }
+
   .book h3 {
     font-size: 32px;
   }

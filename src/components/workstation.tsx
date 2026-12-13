@@ -75,7 +75,7 @@ export function Workstation({
     ? mode
       ? "Collapse stack"
       : "Expand stack"
-    : "Switch display";
+    : `Show ${modes[next]}`;
   const poster = isStack ? "stack" : "hp";
   function cycle() {
     current.current = next;
@@ -89,9 +89,7 @@ export function Workstation({
       className="machine"
       onClick={cycle}
       aria-label={
-        isStack
-          ? action
-          : `HP-01 computer showing ${modes[mode]}. Show ${modes[next]}`
+        isStack ? action : `${action}. HP-01 computer showing ${modes[mode]}`
       }
       style={{
         backgroundImage: ready ? "none" : `url(/${poster}-${mode}.webp)`,

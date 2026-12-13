@@ -1,6 +1,7 @@
 ---
 title: Understanding CORS
 description: Trace a blocked browser request and handle CORS headers and preflights in Express.
+published: "2025-10-22"
 imageUrl: "/blogs/cors/banner.png"
 ---
 
@@ -8,15 +9,15 @@ If you've ever tried to fetch data or access a resource from a different origin,
 
 ## What is CORS?
 
-**CORS** (Cross-Origin Resource Sharing) is a security mechanism enforced by browsers. It restricts web applications running on one origin (domain + protocol + port) from interacting with resources on a different origin unless the server explicitly allows it.
+**CORS** (Cross-Origin Resource Sharing) lets a server tell browsers which other origins may read its responses. An origin is the combination of scheme, host and port. Even two apps on `localhost` have different origins if they use different ports.
 
 ![CORS Error](../assets/cors-error.png)
 
 ## How does CORS work?
 
-By default, browsers block cross-origin requests to protect users from malicious sites. When you try to access a resource from a different origin, the **server** must include specific CORS headers in its response to tell the browser which origins are allowed.
+For a simple cross-origin request, the browser sends the request to the server. The server can return `200 OK` and the browser can still prevent your JavaScript from reading the response if the CORS headers are missing or incorrect.
 
-If the browser finds that the origin you're requesting **is not allowed**, it blocks access—even if the request reaches the server and the server responds.
+Other requests need a **preflight**. If that check fails, the browser never sends the actual request.
 
 <Callout title="Note">
   This restriction is enforced only by browsers. If you use `curl`, `Postman`,
@@ -39,23 +40,19 @@ Here’s a simplified flow of what happens during a CORS request:
 
 ## What is a Preflight Request?
 
-Some requests are considered “**complex**” by the CORS specification. In such cases, the browser first sends a **preflight** request using the `OPTIONS` method to ask the server for permission **before** sending the actual request.
-
-If the server approves (by responding with the right headers), the actual request is sent.
+For some cross-origin requests, the browser first sends an `OPTIONS` request to check whether the server allows the intended method and headers. If the server approves, the browser sends the actual request.
 
 ---
 
 ## What Makes a Request "Complex"?
 
-According to the CORS spec, a request is **preflighted** if:
+Common reasons a browser sends a [CORS preflight](https://developer.mozilla.org/en-US/docs/Web/HTTP/Guides/CORS) include:
 
-- It uses **HTTP methods** other than `GET`, `POST`, or `HEAD`.
-- It sets **custom headers** not part of this safe list:
-  `Accept`, `Accept-Language`, `Content-Language`, or `Content-Type`.
-- It uses a **Content-Type** other than one of:
-  - `application/x-www-form-urlencoded`
-  - `multipart/form-data`
-  - `text/plain`
+- The request uses a method other than `GET`, `POST` or `HEAD`.
+- Your code sets a header outside the [CORS safelist](https://developer.mozilla.org/en-US/docs/Glossary/CORS-safelisted_request_header), such as `Authorization`.
+- A safelisted header has a value outside the allowed limits.
+
+The safelisted request headers are `Accept`, `Accept-Language`, `Content-Language`, `Content-Type` and `Range`. For example, `Range` must specify a single byte range such as `bytes=0-499`. The media type in `Content-Type` must be `application/x-www-form-urlencoded`, `multipart/form-data` or `text/plain`. Sending `application/json` triggers a preflight.
 
 ---
 
@@ -160,7 +157,7 @@ User-Agent: Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Geck
 
 The browser is asking the server if it allows the `GET` method with the `content-type` header.
 
-We get an empty response from the header with the following headers:
+The server responds with `200 OK`, but the headers tell us why the preflight fails.
 
 ```bash
 HTTP/1.1 200 OK
@@ -237,18 +234,15 @@ app.get("/", (req, res) => {
 });
 
 app.post("/", (req, res) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
   res.send("Hello, World! from POST");
 });
 
 app.options("/", (req, res) => {
   res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 
-  res.setHeader(
-    "Access-Control-Allow-Methods",
-    "GET, POST, PUT, DELETE, OPTIONS",
-  );
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST");
   return res.status(204).send();
 });
 

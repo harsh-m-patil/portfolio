@@ -1,6 +1,7 @@
 ---
 title: Tokenization
 description: See how language models split text into tokens and compare encodings as you type.
+published: "2025-10-23"
 imageUrl: "/blogs/tokens.png"
 ---
 
@@ -47,8 +48,9 @@ Here’s the idea at a high level:
 3. Merge that pair into a new symbol and repeat.
 4. Ship the final merge table as the tokenizer.
 
-At runtime, encoding walks the same rules in reverse: greedily split unknown text
-into the largest known pieces.
+At runtime, BPE starts with the input’s bytes or characters. Among the adjacent pairs that appear in the merge table, it merges the one with the earliest learned rule. It repeats that step until no rule applies.
+
+For example, if the input is `abc` and the tokenizer learned `b + c` before `a + b`, it merges `bc` first. Unless it also learned `a + bc`, the result is `a` and `bc`. You can see this loop in [tiktoken’s educational implementation](https://github.com/openai/tiktoken/blob/main/tiktoken/_educational.py).
 
 ---
 

@@ -1,14 +1,23 @@
 import { IconBrandGithub, IconBrandLinkedin } from "@tabler/icons-react";
 import { Mail } from "lucide-react";
-import Image from "next/image";
 import { Delivery } from "@/components/delivery";
+import { Experience } from "@/components/experience";
 import { LocalTime } from "@/components/local-time";
 import { Projects } from "@/components/projects";
 import { Rankala } from "@/components/rankala";
 import { Toolbox } from "@/components/toolbox";
 import { Workstation } from "@/components/workstation";
 import { Writing } from "@/components/writing";
-import { socials, workExperience } from "@/data/profile";
+import { pageMetadata } from "@/data/metadata";
+import { name, socials } from "@/data/profile";
+
+export const metadata = pageMetadata({
+  title: `${name} — Software Engineer`,
+  description:
+    "Software engineer on Swiggy’s ML platform team in Bengaluru. Explore my projects, experience and writing on developer tools and AI.",
+  path: "/",
+  image: "/portfolio.png",
+});
 
 export default function Home() {
   return (
@@ -27,7 +36,8 @@ export default function Home() {
             <span>.</span>
           </h1>
           <p className="bio">
-            I work on ML infrastructure and build developer tools.
+            I build ML infrastructure and developer tools in Bengaluru. I
+            studied computer science at IIIT Sri City.
           </p>
           <div className="actions">
             <a href={socials[0].href}>
@@ -47,30 +57,7 @@ export default function Home() {
         </div>
       </section>
       <Projects />
-      <section id="experience">
-        <h2>Experience</h2>
-        {workExperience.map((job) => (
-          <article className="job" key={job.company}>
-            <h3>
-              <Image src={job.logo} width={36} height={36} alt="" />
-              {job.company}
-            </h3>
-            <ol>
-              {job.roles.map((role) => (
-                <li
-                  key={role.title}
-                  className="position"
-                  aria-current={role.current ? "step" : undefined}
-                >
-                  <h4>{role.title}</h4>
-                  <small>{role.period}</small>
-                  <p>{role.highlight}</p>
-                </li>
-              ))}
-            </ol>
-          </article>
-        ))}
-      </section>
+      <Experience />
       <Toolbox />
       <Writing />
     </>

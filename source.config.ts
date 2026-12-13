@@ -6,7 +6,10 @@ import {
 import { z } from "zod";
 export const docs = defineDocs({
   docs: {
-    schema: frontmatterSchema.extend({ imageUrl: z.string().optional() }),
+    schema: frontmatterSchema.extend({
+      imageUrl: z.string(),
+      published: z.iso.date(),
+    }),
   },
 });
 export default defineConfig({
